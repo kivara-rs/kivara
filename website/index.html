@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Kivara — one portable .kiv file, zero config</title>
+<meta name="description" content="Kivara is an ultra-fast, single-file embedded RAG engine in pure safe Rust. Hybrid BM25 + HNSW search, knowledge graph, governance and encryption in one portable .kiv bundle." />
+<meta name="theme-color" content="#070B16" />
+<style>
+  :root {
+    --bg: #070B16;
+    --panel: #0D1729;
+    --panel-2: #111F36;
+    --line: #26364F;
+    --text: #E8F1FF;
+    --muted: #AFC4DE;
+    --dim: #7FA6C9;
+    --accent: #3BE8C0;
+    --violet: #8B7CF6;
+    --amber: #FFC46B;
+    --mono: Consolas, "SF Mono", Menlo, monospace;
+    --sans: "Segoe UI", Inter, Helvetica, Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font-family: var(--sans); line-height: 1.65;
+    background-image: radial-gradient(circle at 82% 6%, rgba(139,124,246,.13), transparent 42%),
+                      radial-gradient(circle at 8% 40%, rgba(59,232,192,.08), transparent 38%);
+  }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
+  code, pre, .mono { font-family: var(--mono); }
+
+  /* nav */
+  nav { position: sticky; top: 0; z-index: 20; background: rgba(7,11,22,.86);
+        backdrop-filter: blur(12px); border-bottom: 1px solid var(--line); }
+  nav .wrap { display: flex; align-items: center; gap: 28px; height: 64px; }
+  .brand { font-weight: 700; font-size: 19px; letter-spacing: -.3px; color: #fff; }
+  .brand span { color: var(--accent); }
+  nav .links { display: flex; gap: 22px; margin-left: auto; font-size: 14px; }
+  nav .links a { color: var(--muted); }
+  nav .links a:hover { color: var(--accent); text-decoration: none; }
+  .cta { border: 1px solid rgba(59,232,192,.5); color: var(--accent) !important;
+         padding: 7px 15px; border-radius: 8px; font-family: var(--mono); font-size: 13px; }
+
+  /* hero */
+  header { padding: 72px 0 40px; }
+  .eyebrow { font-family: var(--mono); font-size: 12px; letter-spacing: 2.4px;
+             color: var(--accent); text-transform: uppercase; }
+  h1 { font-size: clamp(38px, 6vw, 66px); line-height: 1.08; margin: 20px 0 18px; letter-spacing: -1.6px; }
+  h1 em { font-style: normal; color: var(--accent); }
+  .lede { font-size: 19px; color: var(--muted); max-width: 720px; }
+  .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin: 30px 0 18px; }
+  .btn { display: inline-block; padding: 12px 22px; border-radius: 10px; font-weight: 600; font-size: 15px; }
+  .btn.primary { background: var(--accent); color: #062018; }
+  .btn.primary:hover { background: #6BF2D6; text-decoration: none; }
+  .btn.ghost { border: 1px solid var(--line); color: var(--text); }
+  .btn.ghost:hover { border-color: var(--accent); text-decoration: none; }
+  .install-line { margin-top: 10px; font-family: var(--mono); font-size: 13px; color: var(--dim); }
+  .install-line b { color: var(--accent); font-weight: 400; }
+  .hero-img { margin-top: 46px; border: 1px solid var(--line); border-radius: 16px; overflow: hidden;
+              box-shadow: 0 30px 80px rgba(0,0,0,.5); }
+  .hero-img img { width: 100%; display: block; }
+
+  /* sections */
+  section { padding: 78px 0; border-top: 1px solid rgba(38,54,79,.55); }
+  .kicker { font-family: var(--mono); font-size: 12px; letter-spacing: 2px; color: var(--accent); }
+  h2 { font-size: clamp(28px, 4vw, 40px); letter-spacing: -.8px; margin: 12px 0 14px; }
+  .sub { color: var(--muted); max-width: 760px; font-size: 17px; }
+
+  .grid { display: grid; gap: 16px; margin-top: 38px; }
+  .grid.c3 { grid-template-columns: repeat(3, 1fr); }
+  .grid.c2 { grid-template-columns: repeat(2, 1fr); }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 24px; }
+  .card h3 { margin: 0 0 8px; font-size: 17px; }
+  .card p { margin: 0; color: var(--muted); font-size: 14px; }
+  .card .tag { display: inline-block; font-family: var(--mono); font-size: 11px; letter-spacing: 1px;
+               color: var(--accent); border: 1px solid rgba(59,232,192,.35); border-radius: 20px;
+               padding: 3px 10px; margin-bottom: 14px; }
+  .card.v .tag { color: var(--violet); border-color: rgba(139,124,246,.4); }
+  .card.a .tag { color: var(--amber); border-color: rgba(255,196,107,.4); }
+
+  /* code */
+  pre { background: #060A14; border: 1px solid var(--line); border-radius: 12px;
+        padding: 20px 22px; overflow-x: auto; font-size: 13.5px; line-height: 1.75; color: #DCE8FA; }
+  pre .c { color: #6E89AB; }
+  pre .p { color: var(--accent); }
+  pre .s { color: var(--amber); }
+  .terminal { margin-top: 24px; }
+  .terminal .bar { display: flex; gap: 7px; align-items: center; padding: 9px 14px;
+                   background: #0B1424; border: 1px solid var(--line); border-bottom: none;
+                   border-radius: 12px 12px 0 0; }
+  .terminal .bar i { width: 10px; height: 10px; border-radius: 50%; display: block; }
+  .terminal .bar span { margin-left: 10px; font-family: var(--mono); font-size: 12px; color: var(--dim); }
+  .terminal pre { border-radius: 0 0 12px 12px; margin: 0; }
+
+  /* figure */
+  figure { margin: 38px 0 0; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: var(--panel); }
+  figure img { width: 100%; display: block; }
+  figcaption { padding: 12px 18px; font-family: var(--mono); font-size: 12px; color: var(--dim); border-top: 1px solid var(--line); }
+
+  /* table */
+  table { width: 100%; border-collapse: collapse; margin-top: 28px; font-size: 14px; }
+  th, td { text-align: left; padding: 12px 14px; border-bottom: 1px solid var(--line); }
+  th { font-family: var(--mono); font-size: 12px; letter-spacing: 1px; color: var(--accent); text-transform: uppercase; }
+  td { color: var(--muted); }
+  td:first-child { color: var(--text); font-family: var(--mono); font-size: 13px; }
+
+  .pills { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px; }
+  .pill { font-family: var(--mono); font-size: 12.5px; color: var(--muted);
+          border: 1px solid var(--line); background: var(--panel); padding: 8px 14px; border-radius: 20px; }
+  .pill b { color: var(--accent); font-weight: 400; }
+
+  .stat-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 36px; }
+  .stat { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 22px; }
+  .stat .n { font-family: var(--mono); font-size: 30px; font-weight: 700; color: var(--accent); }
+  .stat .l { font-size: 13px; color: var(--dim); margin-top: 4px; }
+
+  footer { border-top: 1px solid var(--line); padding: 40px 0 60px; color: var(--dim); font-size: 13px; }
+  footer .wrap { display: flex; flex-wrap: wrap; gap: 18px; justify-content: space-between; }
+
+  @media (max-width: 900px) {
+    .grid.c3, .grid.c2 { grid-template-columns: 1fr; }
+    .stat-row { grid-template-columns: repeat(2, 1fr); }
+    nav .links { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <div class="brand">▚ <span>Kivara</span></div>
+    <div class="links">
+      <a href="#why">Why</a>
+      <a href="#architecture">Architecture</a>
+      <a href="#benchmarks">Benchmarks</a>
+      <a href="#quickstart">Quickstart</a>
+      <a href="#surfaces">Surfaces</a>
+      <a class="cta" href="#install">Install</a>
+    </div>
+  </div>
+</nav>
+
+<header>
+  <div class="wrap">
+    <div class="eyebrow">Single-file embedded RAG · pure safe Rust</div>
+    <h1>The entire RAG stack.<br /><em>Inside one .kiv file.</em></h1>
+    <p class="lede">
+      Kivara packs BM25 full-text search, a hand-written HNSW vector index, a knowledge
+      graph, embeddings, governance and encryption into <b>one portable SQLite bundle</b>.
+      No server, no config, no cloud requirement. Copy it, sync it, version it, ship it.
+    </p>
+    <div class="hero-actions">
+      <a class="btn primary" href="#install">Install in one line</a>
+      <a class="btn ghost" href="#quickstart">See a 60-second demo</a>
+    </div>
+    <div class="install-line">
+      <b>curl -fsSL …/install.sh | sh</b> &nbsp;·&nbsp; Windows: <b>irm …/install.ps1 | iex</b> &nbsp;·&nbsp; SHA-256 verified
+    </div>
+    <div class="hero-img">
+      <img src="../assets/hero-banner.svg" alt="Kivara hero banner: one portable .kiv file, zero config, 100% local" />
+    </div>
+  </div>
+</header>
+
+<section id="why">
+  <div class="wrap">
+    <div class="kicker">01 / WHY KIVARA</div>
+    <h2>A database, a search engine and a trust boundary — in one file</h2>
+    <p class="sub">Most RAG stacks glue together a vector DB, a keyword index, a graph store and a policy layer. Kivara puts all of them in a single transactional SQLite file with a portable <code>.kiv</code> extension.</p>
+
+    <div class="grid c3">
+      <div class="card"><div class="tag">PORTABILITY</div><h3>One file, zero config</h3><p><code>kivara add knowledge.kiv ./docs</code> produces a self-contained index. No daemon, no ports, no YAML. Legacy <code>.kivra</code> bundles still open transparently.</p></div>
+      <div class="card v"><div class="tag">RETRIEVAL</div><h3>True hybrid, fused properly</h3><p>SQLite FTS5 (BM25) + safe-Rust HNSW, fused with Reciprocal Rank Fusion, boosted by multi-hop entity paths, then MMR or cross-encoder reranked.</p></div>
+      <div class="card a"><div class="tag">SAFETY</div><h3>Memory-safe by construction</h3><p><code>#![forbid(unsafe_code)]</code> in every engine crate, zero <code>unwrap</code>/<code>expect</code> in library code, strongly-typed <code>thiserror</code> errors, atomic ingestion transactions.</p></div>
+      <div class="card"><div class="tag">SOVEREIGNTY</div><h3>Offline-first, 8 providers</h3><p>Local ONNX (fastembed), Ollama, OpenAI, Gemini, Voyage, Cohere, Jina, plus a deterministic hashing fallback and <code>hf-mirror</code> support for restricted networks.</p></div>
+      <div class="card v"><div class="tag">SECURITY</div><h3>Encrypted &amp; attested</h3><p>Argon2id + ChaCha20-Poly1305 sealed bundles, Ed25519 manifest signing with chunk-level BLAKE3 digests, prompt-injection sanitizer and trust/provenance markers.</p></div>
+      <div class="card a"><div class="tag">GOVERNANCE</div><h3>Policies that travel with data</h3><p><code>BundlePolicy</code> carries <code>allow_external_apis</code>, <code>allow_export</code>, prohibited topics, allowed languages and per-agent read/search/write rules — enforced in ask, MCP and SDKs.</p></div>
+    </div>
+
+    <div class="pills">
+      <div class="pill"><b>RRF</b> fusion</div><div class="pill"><b>MMR</b> diversity</div>
+      <div class="pill"><b>int8</b> / <b>1-bit</b> quantization</div><div class="pill"><b>time-travel</b> snapshots</div>
+      <div class="pill"><b>exact page/line</b> citations</div><div class="pill"><b>cross-bundle</b> links</div>
+      <div class="pill"><b>P2P</b> LAN mesh</div><div class="pill"><b>Amharic</b> / Ethiopic FTS5</div>
+      <div class="pill"><b>binary</b> Hamming scoring</div><div class="pill"><b>bounded-RAM</b> paged cache</div>
+    </div>
+  </div>
+</section>
+
+<section id="architecture">
+  <div class="wrap">
+    <div class="kicker">02 / ARCHITECTURE</div>
+    <h2>Everything converges on the .kiv file</h2>
+    <p class="sub">Ingestion is a single stream: load → structure-aware chunk → sanitize → embed → quantize → link entities. Retrieval fans back out to CLI, REST, chat, MCP, Studio and language bindings.</p>
+    <figure>
+      <img src="../assets/architecture.svg" alt="Kivara architecture: sources, ingestion pipeline, single .kiv SQLite bundle, hybrid retrieval and surfaces" loading="lazy" />
+      <figcaption>crates/kivara-core · kivara-embed · kivara-cli · kivara-py · kivara-node · kivara-wasm — schema v8, additive migrations from v1</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section id="benchmarks">
+  <div class="wrap">
+    <div class="kicker">03 / BENCHMARKS</div>
+    <h2>Fast enough to embed anywhere</h2>
+    <p class="sub">Measured on Windows 11 / x86_64 release builds with a deterministic hashing embedder, so the numbers isolate the engine rather than model inference.</p>
+    <div class="stat-row">
+      <div class="stat"><div class="n">593 µs</div><div class="l">HNSW vector query p50</div></div>
+      <div class="stat"><div class="n">14,941</div><div class="l">chunks ingested / second</div></div>
+      <div class="stat"><div class="n">−96.5%</div><div class="l">binary 1-bit vector storage</div></div>
+      <div class="stat"><div class="n">400</div><div class="l">tests, zero warnings</div></div>
+    </div>
+    <figure>
+      <img src="../assets/benchmarks.svg" alt="Kivara benchmark charts: latency by lane, throughput, vector storage compression, scale figures" loading="lazy" />
+      <figcaption>Reproduce: kivara bench --chunks 2000 --queries 300 --seed 42 · kivara bench --scale 100000 · kivara bench --quantize</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section id="quickstart">
+  <div class="wrap">
+    <div class="kicker">04 / QUICKSTART</div>
+    <h2>From zero to grounded answers in 60 seconds</h2>
+    <p class="sub">No API key, no model download and no network needed — the hashing embedder and offline extractive answer mode work out of the box.</p>
+
+    <div class="terminal">
+      <div class="bar"><i style="background:#FF6B6B"></i><i style="background:#FFC46B"></i><i style="background:#3BE8C0"></i><span>terminal</span></div>
+<pre><span class="c"># 1. create a bundle</span>
+<span class="p">$</span> kivara init knowledge.kiv
+
+<span class="c"># 2. ingest a docs tree (md · code · pdf · html · txt)</span>
+<span class="p">$</span> kivara add knowledge.kiv ./docs --recursive
+
+<span class="c"># 3. hybrid query with exact citations</span>
+<span class="p">$</span> kivara query knowledge.kiv <span class="s">"How do retries work?"</span> --top-k 5
+
+<span class="c"># 4. talk to your data</span>
+<span class="p">$</span> kivara chat knowledge.kiv
+kivara› How do retries work?
+  [1] docs/reliability.md &gt; Backoff | p.3 L42-58
+  [2] docs/api.md &gt; Errors | p.1 L12-20
+kivara› /sources
+kivara› /quit
+
+<span class="c"># 5. or expose it to any client over REST</span>
+<span class="p">$</span> kivara serve knowledge.kiv --port 8080 --token secret</pre>
+    </div>
+
+    <div class="grid c2">
+      <div class="card"><div class="tag">REST API</div><h3>Token-authenticated JSON</h3><p><code>GET /v1/health</code> is public; <code>/v1/stats</code>, <code>/v1/ingest</code>, <code>/v1/query</code> and <code>/v1/ask</code> require <code>Authorization: Bearer …</code>. Responses include <code>data</code> and <code>results</code> aliases for Qdrant-style clients.</p></div>
+      <div class="card v"><div class="tag">BINDINGS</div><h3>Rust, Python, Node, WASM</h3><p>Use the engine as a library, from <code>pyo3</code> with the GIL released, from <code>napi-rs</code> on the libuv worker pool, or compile to <code>wasm32-unknown-unknown</code>.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="surfaces">
+  <div class="wrap">
+    <div class="kicker">05 / SURFACES</div>
+    <h2>One engine, every integration point</h2>
+    <table>
+      <thead><tr><th>Surface</th><th>What it gives you</th></tr></thead>
+      <tbody>
+        <tr><td>kivara serve</td><td>Token-authenticated REST API with rate limiting, bounded bodies and CORS — Flutter, mobile, Go, Java, browser.</td></tr>
+        <tr><td>kivara chat</td><td>Interactive REPL with conversational follow-ups, <code>/stats</code>, <code>/sources</code>, <code>/lang</code>, <code>/history</code> and exact citations.</td></tr>
+        <tr><td>kivara ui --open</td><td>Self-contained Studio: BM25 / vector / graph lanes, chunk inspector, entity graph, citation badges.</td></tr>
+        <tr><td>kivara mcp</td><td>JSON-RPC 2.0 stdio server exposing search / ingest / stats as long-term memory for AI agents.</td></tr>
+        <tr><td>kivara import</td><td>JSONL, CSV and ChromaDB (<code>chroma.sqlite3</code>) migration bridges — no Python required.</td></tr>
+        <tr><td>seal / unseal</td><td>Argon2id + ChaCha20-Poly1305 encryption at rest with zeroizing key handling.</td></tr>
+        <tr><td>keygen / sign / verify</td><td>Ed25519 bundle attestation with tamper detection down to chunk content.</td></tr>
+        <tr><td>mesh serve / fetch</td><td>Pure-Rust LAN P2P bundle exchange with signature verification.</td></tr>
+        <tr><td>init --interactive</td><td>Guided setup for language focus, embedding provider and quantization.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="install">
+  <div class="wrap">
+    <div class="kicker">06 / INSTALL</div>
+    <h2>One line, verified end to end</h2>
+    <p class="sub">Both installers detect OS/architecture, download the matching GitHub Release asset, verify its SHA-256 against <code>SHA256SUMS.txt</code>, and add <code>kivara</code> to PATH idempotently. Nothing is installed if verification fails.</p>
+
+    <div class="grid c2">
+      <div class="card"><div class="tag">LINUX / macOS</div>
+<pre style="margin-top:12px">curl -fsSL \
+  https://raw.githubusercontent.com/kivara-rs/kivara/main/install.sh | sh</pre>
+        <p style="margin-top:12px">Overrides: <code>KIVARA_VERSION</code>, <code>KIVARA_REPO</code>, <code>KIVARA_INSTALL_DIR</code>, <code>KIVARA_DOWNLOAD_BASE</code>.</p>
+      </div>
+      <div class="card v"><div class="tag">WINDOWS POWERSHELL</div>
+<pre style="margin-top:12px">irm \
+  https://raw.githubusercontent.com/kivara-rs/kivara/main/install.ps1 | iex</pre>
+        <p style="margin-top:12px">Parameters: <code>-Version</code>, <code>-Repo</code>, <code>-InstallDir</code>, <code>-DownloadBase</code>. ARM64 uses the x64 build via emulation.</p>
+      </div>
+    </div>
+
+    <div class="terminal">
+      <div class="bar"><i style="background:#FF6B6B"></i><i style="background:#FFC46B"></i><i style="background:#3BE8C0"></i><span>from source</span></div>
+<pre><span class="p">$</span> cargo install --path crates/kivara-cli
+<span class="p">$</span> cargo test --workspace
+<span class="p">$</span> cargo clippy --all-targets -- -D warnings</pre>
+    </div>
+    <p class="sub" style="margin-top:24px">Or build from source with a stable Rust toolchain. CI enforces <code>cargo test --workspace</code>, <code>cargo clippy --all-targets -- -D warnings</code>, <code>cargo fmt --all -- --check</code> and a <code>wasm32-unknown-unknown</code> check on every push.</p>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div>▚ <strong style="color:#E8F1FF">Kivara</strong> — MIT OR Apache-2.0 · pure safe Rust · <code>#![forbid(unsafe_code)]</code></div>
+    <div><a href="../README.md">README</a> · <a href="../LAUNCH_KIT.md">Launch kit</a> · <a href="../SECURITY.md">Security</a> · <a href="../CONTRIBUTING.md">Contributing</a></div>
+  </div>
+</footer>
+
+</body>
+</html>

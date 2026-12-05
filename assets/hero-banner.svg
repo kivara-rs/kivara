@@ -1,0 +1,135 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 620" width="1600" height="620" role="img" aria-labelledby="title desc">
+  <title id="title">Kivara — one portable .kiv file, zero config</title>
+  <desc id="desc">Hero banner for Kivara, the ultra-fast single-file embedded RAG engine in safe Rust.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#070B16"/>
+      <stop offset="0.55" stop-color="#0C1426"/>
+      <stop offset="1" stop-color="#101B33"/>
+    </linearGradient>
+    <radialGradient id="glowA" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#3BE8C0" stop-opacity="0.30"/>
+      <stop offset="1" stop-color="#3BE8C0" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowB" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#8B7CF6" stop-opacity="0.26"/>
+      <stop offset="1" stop-color="#8B7CF6" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="word" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#9DEBDA"/>
+    </linearGradient>
+    <linearGradient id="file" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#16233D"/>
+      <stop offset="1" stop-color="#0E1830"/>
+    </linearGradient>
+    <linearGradient id="accentBar" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#3BE8C0"/>
+      <stop offset="1" stop-color="#8B7CF6"/>
+    </linearGradient>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M40 0H0V40" fill="none" stroke="#8AA0C8" stroke-opacity="0.07" stroke-width="1"/>
+    </pattern>
+    <filter id="soft" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="18"/>
+    </filter>
+    <filter id="shadow" x="-30%" y="-30%" width="160%" height="170%">
+      <feDropShadow dx="0" dy="18" stdDeviation="26" flood-color="#000814" flood-opacity="0.65"/>
+    </filter>
+  </defs>
+
+  <!-- backdrop -->
+  <rect width="1600" height="620" fill="url(#bg)"/>
+  <rect width="1600" height="620" fill="url(#grid)"/>
+  <circle cx="1240" cy="150" r="330" fill="url(#glowB)"/>
+  <circle cx="1420" cy="470" r="280" fill="url(#glowA)"/>
+  <circle cx="200" cy="560" r="220" fill="url(#glowA)" opacity="0.5"/>
+
+  <!-- top accent line -->
+  <rect x="0" y="0" width="1600" height="4" fill="url(#accentBar)"/>
+
+  <!-- left: wordmark + copy -->
+  <g transform="translate(96,112)">
+    <g transform="translate(0,-4)">
+      <rect x="0" y="0" width="52" height="52" rx="14" fill="#3BE8C0" opacity="0.12"/>
+      <path d="M14 12h10l-6 14h10l-6 14h10" fill="none" stroke="#3BE8C0" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+      <rect x="0" y="0" width="52" height="52" rx="14" fill="none" stroke="#3BE8C0" stroke-opacity="0.45"/>
+    </g>
+    <text x="74" y="42" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="46" font-weight="700" letter-spacing="-1" fill="url(#word)">Kivara</text>
+    <text x="74" y="70" font-family="Consolas, Menlo, monospace" font-size="15" letter-spacing="3" fill="#7FA6C9">ONE FILE · ZERO CONFIG · 100% LOCAL</text>
+
+    <text x="0" y="176" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="56" font-weight="700" fill="#FFFFFF">The entire RAG stack.</text>
+    <text x="0" y="238" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="56" font-weight="700" fill="#3BE8C0">Inside one .kiv file.</text>
+
+    <text x="0" y="292" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="20" fill="#AFC4DE">
+      Hybrid BM25 + HNSW search, a knowledge graph, embeddings and
+    </text>
+    <text x="0" y="322" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="20" fill="#AFC4DE">
+      governance — in a portable SQLite bundle. Pure safe Rust. No server.
+    </text>
+
+    <!-- feature chips -->
+    <g font-family="Consolas, Menlo, monospace" font-size="15">
+      <g transform="translate(0,368)">
+        <rect width="176" height="40" rx="20" fill="#3BE8C0" fill-opacity="0.10" stroke="#3BE8C0" stroke-opacity="0.35"/>
+        <text x="20" y="26" fill="#8DF0D8">forbid(unsafe_code)</text>
+      </g>
+      <g transform="translate(188,368)">
+        <rect width="152" height="40" rx="20" fill="#8B7CF6" fill-opacity="0.10" stroke="#8B7CF6" stroke-opacity="0.35"/>
+        <text x="20" y="26" fill="#C4B8FF">Ed25519 signed</text>
+      </g>
+      <g transform="translate(352,368)">
+        <rect width="176" height="40" rx="20" fill="#3BE8C0" fill-opacity="0.10" stroke="#3BE8C0" stroke-opacity="0.35"/>
+        <text x="20" y="26" fill="#8DF0D8">ChaCha20 sealed</text>
+      </g>
+      <g transform="translate(540,368)">
+        <rect width="146" height="40" rx="20" fill="#FFC46B" fill-opacity="0.10" stroke="#FFC46B" stroke-opacity="0.35"/>
+        <text x="20" y="26" fill="#FFD79A">8 providers</text>
+      </g>
+    </g>
+
+    <!-- command line -->
+    <g transform="translate(0,440)">
+      <rect width="660" height="58" rx="12" fill="#060A14" stroke="#26364F"/>
+      <circle cx="22" cy="29" r="6" fill="#FF6B6B" opacity="0.8"/>
+      <circle cx="42" cy="29" r="6" fill="#FFC46B" opacity="0.8"/>
+      <circle cx="62" cy="29" r="6" fill="#3BE8C0" opacity="0.8"/>
+      <text x="88" y="35" font-family="Consolas, Menlo, monospace" font-size="17" fill="#8DF0D8">$</text>
+      <text x="108" y="35" font-family="Consolas, Menlo, monospace" font-size="17" fill="#E8F1FF">kivara add knowledge.kiv ./docs &amp;&amp; kivara chat knowledge.kiv</text>
+    </g>
+  </g>
+
+  <!-- right: floating .kiv file card -->
+  <g transform="translate(1050,120)" filter="url(#shadow)">
+    <rect x="0" y="0" width="430" height="390" rx="22" fill="url(#file)" stroke="#2C405F"/>
+    <rect x="0" y="0" width="430" height="6" rx="3" fill="url(#accentBar)"/>
+
+    <text x="28" y="48" font-family="Consolas, Menlo, monospace" font-size="15" fill="#7FA6C9">knowledge.kiv</text>
+    <g transform="translate(342,26)">
+      <rect width="62" height="28" rx="14" fill="#3BE8C0" fill-opacity="0.14"/>
+      <text x="15" y="19" font-family="Consolas, Menlo, monospace" font-size="13" fill="#8DF0D8">1 file</text>
+    </g>
+    <line x1="28" y1="66" x2="402" y2="66" stroke="#2C405F"/>
+
+    <!-- table rows -->
+    <g font-family="Consolas, Menlo, monospace" font-size="14">
+      <g transform="translate(28,92)"><rect width="374" height="34" rx="8" fill="#111F36"/><text x="14" y="22" fill="#3BE8C0">documents</text><text x="342" y="22" fill="#7FA6C9">BLAKE3</text></g>
+      <g transform="translate(28,132)"><rect width="374" height="34" rx="8" fill="#111F36"/><text x="14" y="22" fill="#3BE8C0">chunks_fts</text><text x="314" y="22" fill="#7FA6C9">BM25</text></g>
+      <g transform="translate(28,172)"><rect width="374" height="34" rx="8" fill="#111F36"/><text x="14" y="22" fill="#8B7CF6">embeddings</text><text x="304" y="22" fill="#7FA6C9">f32·i8·1bit</text></g>
+      <g transform="translate(28,212)"><rect width="374" height="34" rx="8" fill="#111F36"/><text x="14" y="22" fill="#8B7CF6">vector_index</text><text x="298" y="22" fill="#7FA6C9">HNSW</text></g>
+      <g transform="translate(28,252)"><rect width="374" height="34" rx="8" fill="#111F36"/><text x="14" y="22" fill="#FFC46B">entities</text><text x="316" y="22" fill="#7FA6C9">graph</text></g>
+      <g transform="translate(28,292)"><rect width="374" height="34" rx="8" fill="#111F36"/><text x="14" y="22" fill="#FFC46B">manifest</text><text x="298" y="22" fill="#7FA6C9">Ed25519</text></g>
+    </g>
+
+    <g transform="translate(28,344)">
+      <rect width="374" height="30" rx="8" fill="#0A1424" stroke="#26364F"/>
+      <text x="14" y="20" font-family="Consolas, Menlo, monospace" font-size="12" fill="#7FA6C9">portable · copy it · sync it · version it · ship it</text>
+    </g>
+  </g>
+
+  <!-- footer strip -->
+  <g transform="translate(96,566)" font-family="Consolas, Menlo, monospace" font-size="14" fill="#6E89AB">
+    <text x="0" y="0">hybrid search  ·  RRF fusion  ·  MMR diversity  ·  multi-hop graph  ·  time-travel  ·  REST + MCP + P2P mesh</text>
+    <text x="1270" y="0" fill="#3BE8C0">MIT / Apache-2.0</text>
+  </g>
+</svg>

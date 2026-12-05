@@ -1,0 +1,49 @@
+[package]
+name = "kivara-core"
+description = "Kivara single-file embedded RAG core: transactional storage, structure-aware chunking, HNSW vector search, hybrid retrieval"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[features]
+default = ["pdf", "html", "docx", "sqlite"]
+pdf = ["dep:pdf-extract"]
+html = ["dep:htmd"]
+docx = ["dep:zip", "dep:quick-xml"]
+sqlite = ["dep:rusqlite", "dep:parking_lot"]
+
+[dependencies]
+argon2.workspace = true
+base64.workspace = true
+blake3.workspace = true
+chacha20poly1305.workspace = true
+ed25519-dalek.workspace = true
+flate2.workspace = true
+getrandom.workspace = true
+htmd = { workspace = true, optional = true }
+parking_lot = { workspace = true, optional = true }
+pdf-extract = { workspace = true, optional = true }
+quick-xml = { workspace = true, optional = true }
+rusqlite = { workspace = true, optional = true }
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tracing.workspace = true
+walkdir.workspace = true
+zeroize.workspace = true
+zip = { workspace = true, optional = true }
+
+# `seal_bytes` needs system randomness. On `wasm32-unknown-unknown` that is
+# supplied by the browser's crypto API; enabling `wasm_js` here keeps the
+# engine crate buildable for the WASM front end without touching the native
+# backend selection.
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+getrandom = { version = "0.3", features = ["wasm_js"] }
+
+[dev-dependencies]
+kivara-embed.workspace = true
+proptest.workspace = true
+tempfile.workspace = true
+
+[lints]
+workspace = true

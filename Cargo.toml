@@ -1,0 +1,70 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/kivara-core",
+    "crates/kivara-embed",
+    "crates/kivara-cli",
+    "crates/kivara-node",
+    "crates/kivara-py",
+    "crates/kivara-wasm",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+
+[workspace.dependencies]
+kivara-core = { path = "crates/kivara-core" }
+kivara-embed = { path = "crates/kivara-embed" }
+
+anyhow = "1.0.105"
+# The vault generates salt/nonce with `getrandom` directly; the KDF and AEAD
+# crates do not need their own RNG helpers. Disabling those default features
+# also removes the transitive `getrandom 0.2` that cannot build for
+# `wasm32-unknown-unknown` without a JS shim.
+argon2 = { version = "0.5.3", default-features = false, features = ["alloc"] }
+base64 = "0.22"
+blake3 = "1.8.8"
+chacha20poly1305 = { version = "0.10.1", default-features = false, features = ["alloc"] }
+# Pure-Rust Ed25519; `alloc` is enough for key/signature byte handling and
+# `zeroize` wipes secret key material on drop. No `rand` feature is needed:
+# key generation uses `getrandom` 0.3 directly.
+ed25519-dalek = { version = "2.1.1", default-features = false, features = ["alloc", "zeroize"] }
+getrandom = "0.3.4"
+clap = { version = "4.6.10", features = ["derive"] }
+flate2 = { version = "1.1.11", default-features = false, features = ["rust_backend"] }
+fastembed = { version = "7.8.0", default-features = false, features = ["onnx", "ort-load-dynamic", "hf-hub-native-tls", "fancy-regex"] }
+htmd = "0.6.1"
+notify = "9.0.0"
+napi = { version = "3.16.3", default-features = false, features = ["napi9"] }
+napi-derive = "3.7.2"
+parking_lot = "0.12.5"
+pdf-extract = "0.12.1"
+pyo3 = { version = "0.30.1", features = ["extension-module"] }
+ureq = "3.5.2"
+rusqlite = { version = "0.43.0", default-features = false, features = ["bundled"] }
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1.0.154"
+tempfile = "3.27.0"
+proptest = "1"
+thiserror = "2.0.21"
+tiny_http = "0.12.0"
+quick-xml = "0.42"
+tracing = "0.1.44"
+tracing-subscriber = { version = "0.3.23", features = ["env-filter"] }
+walkdir = "2.5.1"
+zeroize = "1.8.2"
+zip = { version = "9.9", default-features = false, features = ["deflate"] }
+wasm-bindgen = "0.2.130"
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+[workspace.lints.clippy]
+all = { level = "warn", priority = -1 }
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = "symbols"

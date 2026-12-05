@@ -1,0 +1,36 @@
+[package]
+name = "kivara-cli"
+description = "Kivara command line interface: init, add, query, ui, watch, bench, export-html, eval and stats over .kiv bundles"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "kivara"
+path = "src/main.rs"
+
+[features]
+default = ["onnx", "mock", "remote"]
+onnx = ["kivara-embed/onnx"]
+mock = ["kivara-embed/mock"]
+remote = ["kivara-embed/remote"]
+
+[dependencies]
+anyhow.workspace = true
+base64.workspace = true
+clap.workspace = true
+kivara-core.workspace = true
+kivara-embed.workspace = true
+notify.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tiny_http.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+ureq.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
+
+[lints]
+workspace = true

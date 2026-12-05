@@ -1,0 +1,29 @@
+/target
+# Kivara bundles (primary `.kiv`) and their SQLite WAL sidecars.
+*.kiv
+*.kiv-wal
+*.kiv-shm
+# Legacy `.kivra` bundles are still opened transparently.
+*.kivra
+*.kivra-wal
+*.kivra-shm
+# Sealed containers, transient decrypt copies and local demo artifacts.
+*.sealed
+*.kiv.open.tmp
+*.kiv.open.tmp-wal
+*.kiv.open.tmp-shm
+demo.kiv
+demo-corpus/
+.fastembed_cache/
+# Locally generated previews, demo recordings and installer byproducts.
+preview.html
+assets/demo.gif
+demo/demo.key
+demo/demo.cast
+demo/transcript.txt
+demo/commands.sh
+demo/commands.ps1
+__pycache__/
+*.pyc
+# Local agent session data (not part of the distributable project).
+.workbuddy/

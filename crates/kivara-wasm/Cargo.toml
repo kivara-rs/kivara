@@ -1,0 +1,21 @@
+[package]
+name = "kivara-wasm"
+description = "Kivara WebAssembly micro-runtime: in-memory .kiv bundles, chunking and hybrid BM25 + vector search for browsers and the edge"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+kivara-core = { workspace = true, default-features = false }
+serde.workspace = true
+serde_json.workspace = true
+wasm-bindgen.workspace = true
+
+[dev-dependencies]
+kivara-core = { workspace = true, default-features = false }
+
+[lints]
+workspace = true

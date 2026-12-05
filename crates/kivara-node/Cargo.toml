@@ -1,0 +1,27 @@
+[package]
+name = "kivara-node"
+description = "Node.js bindings for the Kivara single-file embedded RAG engine (napi-rs, non-blocking)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lib]
+name = "kivara_node"
+crate-type = ["cdylib"]
+
+[features]
+default = ["onnx"]
+onnx = ["kivara-embed/onnx"]
+
+[dependencies]
+kivara-core.workspace = true
+kivara-embed.workspace = true
+napi.workspace = true
+napi-derive.workspace = true
+serde_json.workspace = true
+
+# NOTE: the workspace `[lints]` (including `unsafe_code = "forbid"`) is
+# deliberately not inherited here: the `#[napi]` macro expansion emits unsafe
+# N-API calls inside this crate. All engine crates remain unsafe-free.
+[lints.rust]
+unsafe_code = "allow"

@@ -1,0 +1,40 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  test:
+    name: test + clippy + fmt (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy, rustfmt
+      - uses: Swatinem/rust-cache@v2
+
+      # Python for the pyo3 bindings build script.
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: cargo test --workspace
+        run: cargo test --workspace
+      - name: cargo clippy --all-targets -- -D warnings
+        run: cargo clippy --all-targets -- -D warnings
+      - name: cargo fmt --all -- --check
+        run: cargo fmt --all -- --check
+      - name: cargo check -p kivara-py
+        run: cargo check -p kivara-py
+      - name: cargo check -p kivara-node
+        run: cargo check -p kivara-node
