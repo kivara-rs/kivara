@@ -1,6 +1,6 @@
 # Kivara Launch Kit
 
-> Everything needed to publish, demo and talk about Kivara v0.1.1.
+> Everything needed to publish, demo and talk about Kivara v0.1.2.
 > Keep the tone technical, honest and specific — no "revolutionary", no
 > unverifiable benchmarks, no competitor trash-talk.
 
@@ -64,7 +64,7 @@ WASM.
 | `SECURITY.md`, `CONTRIBUTING.md` | Trust & contribution docs | Link from the landing page footer |
 
 The one-line installers, landing page and README are pinned to
-`kivara-rs/kivara`. Tag a release `v0.1.1`; the workflow publishes the five
+`kivara-rs/kivara`. Tag a release `v0.1.2`; the workflow publishes the five
 archives and `SHA256SUMS.txt` that the installers expect.
 
 For an OG image, render `assets/hero-banner.svg` to PNG at 1200×630 with
@@ -98,7 +98,7 @@ python demo/generate_demo.py --clean
 ```
 
 - [x] Pin every install command to `kivara-rs/kivara`.
-- [ ] Tag `v0.1.1`; confirm the release contains all 5 archives +
+- [ ] Tag `v0.1.2`; confirm the release contains all 5 archives +
       `SHA256SUMS.txt`.
 - [ ] Verify one installer end-to-end on a clean machine/container.
 - [ ] Render the OG image; preview `website/index.html` locally.
@@ -136,7 +136,7 @@ render `demo/demo.gif`, then attach it to the release notes and README.
 
 ## 5. Release notes (draft)
 
-**Kivara v0.1.1 — the entire RAG stack in one file**
+**Kivara v0.1.2 — the entire RAG stack in one file**
 
 Kivara is a zero-config, embedded RAG engine in pure safe Rust. One portable
 `.kiv` SQLite bundle holds your text, FTS5 index, HNSW vector graph, entity
@@ -160,8 +160,8 @@ Highlights:
   versioned retrieval recipes, energy-aware power modes, pure-Rust LAN P2P mesh.
 - **Assurance** — `forbid(unsafe_code)`, zero `unwrap`/`expect` in library
   code, 405 tests, clean Clippy/fmt/WASM gates, an Anchor Matrix suite proving
-  all features compose without SQLite contention, and a Phase 12 stress suite
-  covering WAL readers/writer, citation/HNSW sync and malformed files.
+  all features compose without SQLite contention, and a concurrency stress
+  suite covering WAL readers/writer, citation/HNSW sync and malformed files.
 - **Measured tradeoffs** — `kivara bench --quantize` publishes Recall@10,
   MRR@10, p50/p99 and byte savings against exact f32 ground truth: int8 0.9880
   recall at −74.2% bytes; binary 1-bit 0.0040 recall at −96.5% bytes on the
@@ -175,7 +175,7 @@ Dual-licensed MIT OR Apache-2.0.
 
 **X / Twitter (thread, 5 posts)**
 
-1. > We shipped Kivara v0.1.1: the entire RAG stack in one portable `.kiv` file.
+1. > We shipped Kivara v0.1.2: the entire RAG stack in one portable `.kiv` file.
    > BM25 + HNSW + knowledge graph + governance, in pure safe Rust. No server,
    > no config, no cloud required. 🧵
 
@@ -196,7 +196,7 @@ Dual-licensed MIT OR Apache-2.0.
 
 **LinkedIn / longer form**
 
-> Today we're releasing Kivara v0.1.1 — an embedded RAG engine that fits in one
+> Today we're releasing Kivara v0.1.2 — an embedded RAG engine that fits in one
 > file.
 >
 > The problem we kept hitting: a RAG feature needs a vector DB, a keyword
@@ -254,7 +254,7 @@ Dual-licensed MIT OR Apache-2.0.
 |---|---|
 | "Isn't this just SQLite + FTS5?" | FTS5 supplies lexical search. Kivara adds a hand-written HNSW graph, RRF fusion, multi-hop entity traversal, MMR, quantization, snapshots, signed manifests, policies, a vault and five client surfaces. |
 | "Why not usearch / hnswlib / Qdrant?" | Those are excellent. Kivara optimizes for a different point: one portable file, zero deployment, `forbid(unsafe_code)`, and governance that travels with the data. Federation links bundles read-only; it is not a distributed cluster. |
-| "Does 1-bit quantization hurt recall?" | Yes — and we publish the number. On the v0.1.1 benchmark corpus, `int8` keeps **0.9880 Recall@10 / 1.0000 MRR@10** at −74.2% bytes, while `binary 1-bit` keeps only **0.0040 / 0.0133** at −96.5% bytes. Sign packing needs dense learned embeddings; on sparse hashing vectors it is near-random. `int8` is the low-risk default; `f32` is the baseline. |
+| "Does 1-bit quantization hurt recall?" | Yes — and we publish the number. On the fixed-seed benchmark corpus, `int8` keeps **0.9880 Recall@10 / 1.0000 MRR@10** at −74.2% bytes, while `binary 1-bit` keeps only **0.0040 / 0.0133** at −96.5% bytes. Sign packing needs dense learned embeddings; on sparse hashing vectors it is near-random. `int8` is the low-risk default; `f32` is the baseline. |
 | "Does Kivara run local CLIP or Whisper?" | Not in v0.1.x. Media assets are compressed blobs with header probes, synthetic hash-pattern thumbnails and caption/hashing retrieval. Neural vision/audio encoders are planned for v0.2.0. |
 | "Do I need an API key?" | No. `onnx` runs locally, `hashing` is deterministic and fully offline, and `ask`/`/v1/ask` fall back to an offline extractive answer when no LLM is reachable. Remote providers are opt-in. |
 | "Is it really memory-safe?" | Engine crates carry `#![forbid(unsafe_code)]` and avoid `unwrap`/`expect` in non-test code. `kivara-node` allows unsafe only because the `napi` macro expands to N-API calls. |
@@ -265,7 +265,7 @@ Dual-licensed MIT OR Apache-2.0.
 
 ## 8. Distribution checklist
 
-- [ ] GitHub Release `v0.1.1` with notes (§5), 5 archives + `SHA256SUMS.txt`.
+- [ ] GitHub Release `v0.1.2` with notes (§5), 5 archives + `SHA256SUMS.txt`.
 - [ ] Landing page deployed (`website/index.html` is static — any host works).
 - [ ] README updated with the real repo URL and OG image.
 - [ ] `crates.io`: publish `kivara-core`, `kivara-embed`, `kivara-cli`.

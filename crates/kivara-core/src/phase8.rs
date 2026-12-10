@@ -107,7 +107,7 @@ pub struct MediaStats {
     pub stored_bytes: i64,
 }
 
-/// Combined Phase 8 counters, exposed to the Studio UI and bindings.
+/// Combined multimodal and multilingual counters, exposed to the Studio UI and bindings.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Phase8Stats {
     /// Multimodal asset counters.
@@ -1132,7 +1132,7 @@ impl Storage {
         })
     }
 
-    /// Combined Phase 8 counters for the Studio UI and bindings.
+    /// Combined multimodal and multilingual counters for the Studio UI and bindings.
     ///
     /// # Errors
     /// Fails on SQLite errors.

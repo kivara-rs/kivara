@@ -4,7 +4,7 @@ build-backend = "maturin"
 
 [project]
 name = "kivara"
-version = "0.1.1"
+version = "0.1.2"
 description = "Kivara — ultra-fast, single-file embedded RAG engine (Python bindings)"
 requires-python = ">=3.9"
 license = { text = "MIT OR Apache-2.0" }

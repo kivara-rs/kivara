@@ -1019,6 +1019,24 @@ mod tests {
     }
 
     #[test]
+    fn studio_html_escapes_non_string_values_safely() {
+        assert!(
+            STUDIO_HTML.contains("String(s ?? \"\").replace("),
+            "esc() must coerce non-string API values before replace()"
+        );
+        assert!(
+            !STUDIO_HTML.contains("return (s ?? \"\").replace(")
+                && !STUDIO_HTML.contains("return (s ?? '').replace("),
+            "esc() must not return an uncoerced nullish fallback to replace()"
+        );
+        assert_eq!(
+            STUDIO_HTML.matches(".replace(").count(),
+            1,
+            "only the escaping helper should call replace()"
+        );
+    }
+
+    #[test]
     fn hits_json_includes_exact_citations() {
         let storage = expect_ok(Storage::open_in_memory());
         let hits = [SearchHit {

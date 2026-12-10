@@ -1,7 +1,7 @@
 //! Bundle path resolution for the `Kivara` brand elevation.
 //!
 //! `.kiv` is the primary bundle extension; `.kivra` is the legacy extension
-//! used by every release before Phase 7. Bundles are SQLite databases, so the
+//! used before the `.kiv` brand elevation. Bundles are SQLite databases, so the
 //! bytes are identical — extension handling is purely a path concern. This
 //! module centralizes that concern so the CLI, Node bindings, Python bindings
 //! and Studio all accept both extensions with zero user friction.

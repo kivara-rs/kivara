@@ -40,6 +40,8 @@ curl -fsSL https://raw.githubusercontent.com/kivara-rs/kivara/main/install.sh | 
 irm https://raw.githubusercontent.com/kivara-rs/kivara/main/install.ps1 | iex
 ```
 
+> On Windows, `kivara.exe` is a CLI tool: run it from PowerShell/Terminal, not by double-clicking it in Explorer.
+
 Both installers detect OS/arch, download the matching release asset, verify the
 checksum, and add `kivara` to PATH idempotently. Overrides: `KIVARA_VERSION`,
 `KIVARA_REPO`, `KIVARA_INSTALL_DIR`, `KIVARA_DOWNLOAD_BASE` (PowerShell:
@@ -301,7 +303,7 @@ zero-centred learned embeddings; on Kivara's sparse hashing vectors almost all
 sign bits agree, so Hamming ranking collapses to near-random. Binary mode is an
 opt-in edge experiment, not a free speedup. `int8` is the low-risk default.
 
-Phase 8 ingested **100,002 chunks in ~21 s**. A bounded-RAM LRU page cache and
+Multimodal ingestion handled **100,002 chunks in ~21 s**. A bounded-RAM LRU page cache and
 streaming exact top-k keep memory flat on million-vector corpora.
 
 Reproduce: `kivara bench --chunks 2000 --queries 300 --seed 42 --quantize`,

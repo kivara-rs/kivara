@@ -6,8 +6,8 @@
 //! (interactive REPL), [`serve`](Command::Serve) (token-authenticated REST
 //! API), [`ui`](Command::Ui) (visual Studio), [`mcp`](Command::Mcp),
 //! [`watch`](Command::Watch), [`bench`](Command::Bench) and
-//! [`stats`](Command::Stats), plus the Phase 8-10 governance, federation,
-//! quantization, snapshot, media, language, import and mesh tool families.
+//! [`stats`](Command::Stats), plus the security, governance, federation,
+//! quantization, snapshot, media, multilingual, import and mesh tool families.
 
 mod ask;
 mod bench;
@@ -27,7 +27,7 @@ use std::process::ExitCode;
 use std::sync::Arc;
 
 use anyhow::{Context, Result, bail};
-use clap::{Parser, Subcommand};
+use clap::{CommandFactory, Parser, Subcommand};
 use kivara_core::pipeline::{self, BatchEmbedder};
 use kivara_core::search::SearchFilter;
 use kivara_core::storage::{Stats, Storage};
@@ -518,7 +518,7 @@ enum Command {
         #[arg(long)]
         builtin: bool,
     },
-    /// Show language sandbox and Phase 8 statistics for a bundle.
+    /// Show language sandbox and multilingual retrieval statistics for a bundle.
     LangStats {
         /// Path to the .kiv bundle.
         path: PathBuf,
@@ -752,7 +752,117 @@ fn quantize_options(quantize: Option<QuantizeMode>) -> kivara_core::storage::Opt
     }
 }
 
+/// Top-level help sections. Clap 4 renders all subcommands under one heading,
+/// so root `--help` is assembled from the generated command metadata instead.
+const HELP_GROUPS: &[(&str, &[&str])] = &[
+    (
+        "Core Commands",
+        &[
+            "init",
+            "add",
+            "ask",
+            "query",
+            "delete",
+            "collections",
+            "stats",
+            "migrate",
+            "metric",
+            "help",
+        ],
+    ),
+    (
+        "Servers & Interactive",
+        &["mcp", "serve", "chat", "ui", "watch"],
+    ),
+    (
+        "Snapshots & Evaluation",
+        &[
+            "snapshot",
+            "snapshots",
+            "diff",
+            "rollback",
+            "eval-add",
+            "eval-list",
+            "eval-remove",
+            "eval",
+            "export-html",
+            "annotate",
+            "annotations",
+            "observability",
+        ],
+    ),
+    (
+        "Security & Governance",
+        &[
+            "seal", "unseal", "sanitize", "keygen", "sign", "verify", "policy", "recipe", "mesh",
+        ],
+    ),
+    (
+        "Multilingual & Memory",
+        &[
+            "lang-detect",
+            "lang-pack",
+            "lang-stats",
+            "lang-inspect",
+            "lang-tune",
+            "remember",
+            "recall",
+        ],
+    ),
+    (
+        "Import, Media & Diagnostics",
+        &[
+            "doctor",
+            "bench",
+            "cost",
+            "cache-stats",
+            "brand",
+            "media-add",
+            "media-list",
+            "media-search",
+            "media-info",
+            "prune",
+            "import",
+        ],
+    ),
+];
+
+fn print_grouped_help() {
+    let cmd = Cli::command();
+    if let Some(about) = cmd.get_about() {
+        println!("{about}");
+    }
+    println!();
+    println!("Usage: {} [OPTIONS] <COMMAND>", cmd.get_name());
+    println!();
+    for (heading, names) in HELP_GROUPS {
+        println!("{heading}:");
+        for name in *names {
+            if *name == "help" {
+                println!("  {name:<14} Print this message or the help of the given subcommand(s)");
+                continue;
+            }
+            if let Some(sub) = cmd.get_subcommands().find(|s| s.get_name() == *name) {
+                println!(
+                    "  {name:<14} {}",
+                    sub.get_about().map(|a| a.to_string()).unwrap_or_default()
+                );
+            }
+        }
+        println!();
+    }
+    println!("Options:");
+    println!(
+        "      --password <PASSWORD>  Password for sealed `.kiv` bundles (`KIVARA_PASSWORD` is also read)"
+    );
+    println!("  -h, --help                 Print help");
+    println!("  -V, --version              Print version");
+}
+
 fn main() -> ExitCode {
+    let args: Vec<String> = std::env::args().skip(1).collect();
+    let root_help = args.len() == 1 && (args[0] == "--help" || args[0] == "-h");
+
     let filter = tracing_subscriber::EnvFilter::try_from_default_env()
         .unwrap_or_else(|_| tracing_subscriber::EnvFilter::new("kivara=info"));
     tracing_subscriber::fmt()
@@ -761,15 +871,21 @@ fn main() -> ExitCode {
         .init();
 
     // clap's derive expansion for the ~30 subcommands uses substantial stack;
-    // run the parser and dispatcher on a worker with a generous stack.
+    // run the parser, grouped help renderer and dispatcher on a generous stack.
     let worker = std::thread::Builder::new()
         .name("kivara-cli".to_string())
         .stack_size(64 * 1024 * 1024)
-        .spawn(|| match run(Cli::parse()) {
-            Ok(()) => ExitCode::SUCCESS,
-            Err(error) => {
-                eprintln!("error: {error:#}");
-                ExitCode::FAILURE
+        .spawn(move || {
+            if root_help {
+                print_grouped_help();
+                return ExitCode::SUCCESS;
+            }
+            match run(Cli::parse()) {
+                Ok(()) => ExitCode::SUCCESS,
+                Err(error) => {
+                    eprintln!("error: {error:#}");
+                    ExitCode::FAILURE
+                }
             }
         })
         .unwrap_or_else(|error| {

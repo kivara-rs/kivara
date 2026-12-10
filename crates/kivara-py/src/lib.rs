@@ -362,7 +362,7 @@ impl Kivara {
         Ok(PyList::new(py, &items)?.unbind())
     }
 
-    /// Low-resource language/script statistics plus Phase 8 counters.
+    /// Low-resource language/script statistics plus multilingual retrieval counters.
     fn language_stats(&self, py: Python<'_>) -> PyResult<Py<PyDict>> {
         let storage = Arc::clone(&self.storage);
         let (stats, phase8) = py.detach(move || -> PyResult<_> {

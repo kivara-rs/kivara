@@ -222,7 +222,13 @@ async function api(path, options) {
 }
 
 function esc(s) {
-  return (s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  return String(s ?? "").replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+// Formats numeric API fields without letting null/undefined/objects throw.
+function fixed(value, digits = 2) {
+  const n = Number(value ?? 0);
+  return Number.isFinite(n) ? n.toFixed(digits) : String(value ?? "");
 }
 
 async function loadStats() {
@@ -231,7 +237,7 @@ async function loadStats() {
     const cards = [
       ['documents', s.documents], ['chunks', s.chunks], ['vectors', s.embeddings],
       ['entities', s.entities], ['total chars', s.total_chars],
-      ['file', s.file_bytes != null ? (s.file_bytes / 1024).toFixed(1) + ' KB' : '—'],
+      ['file', s.file_bytes != null ? fixed(s.file_bytes / 1024, 1) + ' KB' : '—'],
     ];
     document.getElementById('stats').innerHTML = cards.map(([l, n]) =>
       `<div class="card"><div class="n">${esc(n)}</div><div class="l">${esc(l)}</div></div>`).join('');
@@ -277,7 +283,7 @@ function renderHits(hits) {
         ${h.hierarchy ? `<span class="path">${esc(h.hierarchy)}</span>` : ''}
         ${h.citation ? `<span class="cite">${esc(h.citation)}</span>` : ''}
         ${location.length ? `<span class="cite">${esc(location.join(' · '))}</span>` : ''}
-        <span class="score">score ${Number(h.score).toFixed(4)}</span>
+        <span class="score">score ${fixed(h.score, 4)}</span>
       </div>
       <div class="content">${esc(h.content)}</div>
       <div class="actions">
@@ -354,12 +360,12 @@ async function loadObservability() {
   try {
     const o = await api('/api/observability');
     const rows = [
-      ['queries recorded', o.queries], ['hit rate', (o.hit_rate * 100).toFixed(1) + '%'],
-      ['fallback rate', (o.fallback_rate * 100).toFixed(1) + '%'],
+      ['queries recorded', o.queries], ['hit rate', fixed(Number(o.hit_rate ?? 0) * 100, 1) + '%'],
+      ['fallback rate', fixed(Number(o.fallback_rate ?? 0) * 100, 1) + '%'],
       ['fallback events', o.total_fallbacks],
-      ['avg latency', o.avg_latency_ms.toFixed(2) + ' ms'],
-      ['p95 latency', o.p95_latency_ms.toFixed(2) + ' ms'],
-      ['avg hits / query', o.avg_hit_count.toFixed(2)],
+      ['avg latency', fixed(o.avg_latency_ms, 2) + ' ms'],
+      ['p95 latency', fixed(o.p95_latency_ms, 2) + ' ms'],
+      ['avg hits / query', fixed(o.avg_hit_count, 2)],
       ['good / bad annotations', `${o.good_annotations} / ${o.bad_annotations}`],
       ['stored eval cases', o.eval_cases],
     ];
@@ -374,9 +380,9 @@ async function loadEval() {
     const r = await api('/api/eval');
     if (!r.cases) { box.innerHTML = '<div class="muted">No eval cases stored — use <code>kivara eval-add</code>.</div>'; return; }
     const rows = [
-      ['cases', r.cases], ['Hit@' + r.k, (r.hit_at_k * 100).toFixed(1) + '%'],
-      ['MRR', r.mrr.toFixed(4)], ['avg latency', r.avg_latency_ms.toFixed(2) + ' ms'],
-      ['p95 latency', r.p95_latency_ms.toFixed(2) + ' ms'],
+      ['cases', r.cases], ['Hit@' + r.k, fixed(Number(r.hit_at_k ?? 0) * 100, 1) + '%'],
+      ['MRR', fixed(r.mrr, 4)], ['avg latency', fixed(r.avg_latency_ms, 2) + ' ms'],
+      ['p95 latency', fixed(r.p95_latency_ms, 2) + ' ms'],
       ['regressions', r.regressions ? r.regressions.length : 0],
     ];
     box.innerHTML = rows.map(([l, v]) =>
@@ -523,9 +529,9 @@ async function loadEpisodes(query) {
     if (!list.length) { box.innerHTML = '<div class="muted">No episodes yet.</div>'; return; }
     box.innerHTML = list.slice(0, 20).map(e => `<div class="episode">
       <div class="meta"><span>${esc(e.episode || e.episode_id)}</span>
-        <span>importance ${esc((e.importance ?? 0).toFixed ? e.importance.toFixed(2) : e.importance)}</span>
-        ${e.score !== undefined ? `<span>score ${esc(Number(e.score).toFixed(3))}</span>` : ''}</div>
-      <div class="body">${esc((e.content || '').slice(0, 300))}</div></div>`).join('');
+        <span>importance ${esc(fixed(e.importance, 2))}</span>
+        ${e.score !== undefined ? `<span>score ${esc(fixed(e.score, 3))}</span>` : ''}</div>
+      <div class="body">${esc(String(e.content ?? '').slice(0, 300))}</div></div>`).join('');
   } catch (e) { box.innerHTML = `<div class="error">${esc(e.message)}</div>`; }
 }
 

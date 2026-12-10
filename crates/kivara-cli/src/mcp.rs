@@ -162,7 +162,7 @@ fn tool_definitions() -> Value {
         },
         {
             "name": "kivara_language_stats",
-            "description": "Language/script detection statistics and Phase 8 counters for low-resource retrieval tuning.",
+            "description": "Language/script detection statistics and multilingual retrieval counters for low-resource tuning.",
             "inputSchema": { "type": "object", "properties": {} }
         },
         {
