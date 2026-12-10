@@ -2,9 +2,14 @@
 //!
 //! Per-vector affine quantization (`v ≈ offset + scale · q`, `q ∈ [-127, 127]`)
 //! shrinks vector blobs from `4·dim` bytes to `dim + 8` bytes — a ~75%
-//! reduction for typical 384–768 dimension models — while preserving
-//! retrieval quality (cosine ranking on dequantized vectors, ≥97% recall on
-//! realistic data, enforced by tests).
+//! reduction for typical 256–768 dimension models — while preserving
+//! retrieval quality. On the deterministic benchmark corpus the measured
+//! Recall@10 is 0.988 versus exact f32 (MRR@10 1.000).
+//!
+//! 1-bit sign packing saves ~96.5% bytes, but its ranking quality depends on
+//! dense, zero-centred learned embeddings. On sparse hashing vectors the
+//! measured Recall@10 is only 0.004, so binary mode is intended for dense
+//! ONNX/remote encoders or edge experiments — not as a free default.
 //!
 //! Blob layout (`quantization = 'i8'`):
 //! `[offset f32 LE][scale f32 LE][int8 × dim]`.
@@ -298,6 +303,53 @@ pub fn dequantize_binary(dim: usize, words: &[u64]) -> Vec<f32> {
         .collect()
 }
 
+/// Default depth for quantization recall/MRR reports.
+pub const DEFAULT_RECALL_K: usize = 10;
+
+/// Ranking-quality retention of an approximate lane versus exact ground truth.
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
+pub struct RankingQuality {
+    /// Fraction of the exact top-k results retained by the approximate lane.
+    pub recall_at_k: f64,
+    /// Reciprocal rank of the first retained result, averaged over queries by
+    /// the caller; for a single query this is `1 / rank`.
+    pub mrr_at_k: f64,
+}
+
+/// Computes Recall@k and MRR@k for one query from exact and approximate
+/// ranked chunk-id lists.
+///
+/// # Errors
+/// Fails when `k` is zero.
+pub fn ranking_quality(
+    exact_ids: &[i64],
+    approximate_ids: &[i64],
+    k: usize,
+) -> Result<RankingQuality> {
+    if k == 0 {
+        return Err(StorageError::InvalidEmbedding(
+            "ranking depth k must be greater than zero".into(),
+        )
+        .into());
+    }
+    let exact = &exact_ids[..exact_ids.len().min(k)];
+    let approximate = &approximate_ids[..approximate_ids.len().min(k)];
+    let retained = exact.iter().filter(|id| approximate.contains(id)).count();
+    let recall_at_k = if exact.is_empty() {
+        0.0
+    } else {
+        retained as f64 / exact.len() as f64
+    };
+    let mrr_at_k = approximate
+        .iter()
+        .position(|id| exact.contains(id))
+        .map_or(0.0, |rank| 1.0 / (rank + 1) as f64);
+    Ok(RankingQuality {
+        recall_at_k,
+        mrr_at_k,
+    })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -479,5 +531,15 @@ mod tests {
         assert_eq!(QuantizationMode::Binary1Bit.as_str(), "bin1");
         assert_eq!(QuantizationMode::Binary1Bit.bytes_for(384), 52);
         assert_eq!(QuantizationMode::F32.bytes_for(384), 1536);
+    }
+
+    #[test]
+    fn ranking_quality_measures_recall_and_reciprocal_rank() {
+        let exact = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+        let approximate = [12, 1, 9, 13, 14, 15, 16, 17, 18, 19];
+        let quality = ranking_quality(&exact, &approximate, 10).expect("valid ranking");
+        assert!((quality.recall_at_k - 0.2).abs() < 1e-9);
+        assert!((quality.mrr_at_k - 0.5).abs() < 1e-9);
+        assert!(ranking_quality(&exact, &exact, 0).is_err());
     }
 }

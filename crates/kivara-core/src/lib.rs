@@ -149,8 +149,9 @@ pub use privacy::{
     PRIVATE_MARKER, PUBLIC_MARKER, Visibility, annotate_markers, set_metadata_visibility,
 };
 pub use quantize::{
-    BINARY_HEADER_BYTES, QuantizationMode, binary_similarity, decode_binary, dequantize_binary,
-    encode_binary, hamming_distance, quantize_binary,
+    BINARY_HEADER_BYTES, DEFAULT_RECALL_K, QuantizationMode, RankingQuality, binary_similarity,
+    decode_binary, dequantize_binary, encode_binary, hamming_distance, quantize_binary,
+    ranking_quality,
 };
 #[cfg(feature = "sqlite")]
 pub use recipes::{

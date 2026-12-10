@@ -1,20 +1,24 @@
 //! Unified multimodal embedding surface.
 //!
-//! A `.kiv` bundle can hold text, images, audio and video in one index. To
-//! make `text → image`, `image → text` and `audio → text` retrieval possible,
-//! every modality must be projected into the **same** vector space. This
-//! module defines that contract ([`MultimodalEmbedder`]) and a deterministic,
-//! fully offline implementation ([`HashingMultimodalEmbedder`]) that behaves
-//! like a CLIP/SigLIP-style shared space: caption/transcript tokens dominate
-//! the vector, while a bounded content fingerprint keeps byte-distinct media
-//! separable.
+//! A `.kiv` bundle can hold text, images, audio and video in one index. This
+//! module defines the shared-space contract ([`MultimodalEmbedder`]) and a
+//! deterministic offline implementation ([`HashingMultimodalEmbedder`]).
 //!
-//! [`TextProviderMultimodalEmbedder`] adapts any existing text
+//! **Scope (v0.1.x):** media assets are zlib-compressed blobs with header
+//! probing, synthetic thumbnail PNGs and caller-supplied captions. The shared
+//! space is a hashing feature map: caption/transcript tokens carry weight 1.0,
+//! a modality marker 0.15 and four 4-byte BLAKE3 chunks of the raw bytes 0.35.
+//! It is *not* a learned embedding — there is no local CLIP, SigLIP or Whisper
+//! encoder, no pixel/frame decoding and no speech recognition. Retrieval is
+//! therefore caption-dependent: an uncaptioned photograph does not match a
+//! text query merely because of its visual content.
+//!
+//! [`TextProviderMultimodalEmbedder`] adapts an existing text
 //! [`EmbeddingProvider`] (local ONNX via `FastEmbedProvider`, or an
-//! OpenAI-compatible remote endpoint): the real provider remains available for
-//! pure-text lanes, while the shared cross-modal space stays deterministic and
-//! dimension-consistent. No network, model download or `unsafe` code is needed
-//! for the shared space itself.
+//! OpenAI-compatible remote endpoint) for pure-text lanes. Its media vectors
+//! still come from the hashing map so dimensions stay consistent. Real local
+//! neural vision/audio encoders are planned for v0.2.0; no network, model
+//! download or `unsafe` code is needed today.
 
 use std::sync::Arc;
 
@@ -263,8 +267,9 @@ impl MultimodalEmbedder for HashingMultimodalEmbedder {
 ///
 /// The provider is used for `embed_text_raw` / [`Self::text_provider`] on
 /// pure-text lanes. The cross-modal space itself stays deterministic and
-/// dimension-consistent via [`HashingMultimodalEmbedder`], which is what makes
-/// `text → image` work without a CLIP model download.
+/// dimension-consistent via [`HashingMultimodalEmbedder`]: `text → image`
+/// works through caption tokens and a content fingerprint, not a neural vision
+/// model.
 pub struct TextProviderMultimodalEmbedder {
     shared: HashingMultimodalEmbedder,
     provider: Arc<dyn EmbeddingProvider>,

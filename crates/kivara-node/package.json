@@ -1,6 +1,6 @@
 {
   "name": "kivara",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Kivara — ultra-fast, single-file embedded RAG engine (Node.js bindings)",
   "main": "index.js",
   "types": "index.d.ts",

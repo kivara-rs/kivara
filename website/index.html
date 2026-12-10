@@ -189,6 +189,7 @@
       <div class="pill"><b>P2P</b> LAN mesh</div><div class="pill"><b>Amharic</b> / Ethiopic FTS5</div>
       <div class="pill"><b>binary</b> Hamming scoring</div><div class="pill"><b>bounded-RAM</b> paged cache</div>
     </div>
+    <p class="sub" style="margin-top:18px"><b>Media scope (v0.1.x):</b> <code>media-add</code> stores zlib-compressed blobs with header probes, synthetic hash-pattern thumbnails and caller-supplied captions; <code>media-search</code> matches captions plus a content fingerprint through a deterministic hashing space. No pixels, frames or audio samples are decoded, and no local vision or speech model runs. Neural CLIP/SigLIP-style and Whisper-style encoders are planned for v0.2.0. The core is ultra-fast single-file document, code and multilingual RAG in safe Rust.</p>
   </div>
 </section>
 
@@ -213,11 +214,12 @@
       <div class="stat"><div class="n">593 µs</div><div class="l">HNSW vector query p50</div></div>
       <div class="stat"><div class="n">14,941</div><div class="l">chunks ingested / second</div></div>
       <div class="stat"><div class="n">−96.5%</div><div class="l">binary 1-bit vector storage</div></div>
-      <div class="stat"><div class="n">400</div><div class="l">tests, zero warnings</div></div>
+      <div class="stat"><div class="n">405</div><div class="l">tests, zero warnings</div></div>
     </div>
+    <p class="sub">Measured Recall@10 vs exact f32: <b>int8 0.9880</b> at −74.2% bytes; <b>binary 1-bit 0.0040</b> at −96.5% bytes. Sign packing collapses on sparse hashing vectors — the full table is in the chart and README.</p>
     <figure>
-      <img src="../assets/benchmarks.svg" alt="Kivara benchmark charts: latency by lane, throughput, vector storage compression, scale figures" loading="lazy" />
-      <figcaption>Reproduce: kivara bench --chunks 2000 --queries 300 --seed 42 · kivara bench --scale 100000 · kivara bench --quantize</figcaption>
+      <img src="../assets/benchmarks.svg" alt="Kivara benchmark charts: latency by lane, throughput, vector storage compression, measured quantization recall and scale figures" loading="lazy" />
+      <figcaption>Reproduce: kivara bench --chunks 2000 --queries 300 --seed 42 --quantize · kivara bench --scale 100000</figcaption>
     </figure>
   </div>
 </section>
@@ -273,6 +275,7 @@ kivara› /quit
         <tr><td>seal / unseal</td><td>Argon2id + ChaCha20-Poly1305 encryption at rest with zeroizing key handling.</td></tr>
         <tr><td>keygen / sign / verify</td><td>Ed25519 bundle attestation with tamper detection down to chunk content.</td></tr>
         <tr><td>mesh serve / fetch</td><td>Pure-Rust LAN P2P bundle exchange with signature verification.</td></tr>
+        <tr><td>media-add / search</td><td>Compressed asset storage with header probes, synthetic thumbnails and caption/hashing retrieval — no neural vision or ASR in v0.1.x.</td></tr>
         <tr><td>init --interactive</td><td>Guided setup for language focus, embedding provider and quantization.</td></tr>
       </tbody>
     </table>

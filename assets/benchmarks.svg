@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 940" width="1400" height="940" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 1060" width="1400" height="1060" role="img" aria-labelledby="title desc">
   <title id="title">Kivara measured benchmarks</title>
-  <desc id="desc">Latency, throughput, vector storage compression and scale figures for the Kivara engine on Windows 11 x86_64 release builds.</desc>
+  <desc id="desc">Latency, throughput, vector storage compression, measured quantization recall and scale figures for Kivara v0.1.1 on Windows 11 x86_64 release builds.</desc>
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#070B16"/><stop offset="1" stop-color="#0E1830"/></linearGradient>
     <linearGradient id="barA" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#1E8F7C"/><stop offset="1" stop-color="#3BE8C0"/></linearGradient>
@@ -10,27 +10,26 @@
     <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="#8AA0C8" stroke-opacity="0.06" stroke-width="1"/></pattern>
   </defs>
 
-  <rect width="1400" height="940" fill="url(#bg)"/>
-  <rect width="1400" height="940" fill="url(#grid)"/>
+  <rect width="1400" height="1060" fill="url(#bg)"/>
+  <rect width="1400" height="1060" fill="url(#grid)"/>
   <rect x="0" y="0" width="1400" height="4" fill="url(#barH)"/>
 
-  <text x="56" y="58" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="30" font-weight="700" fill="#FFFFFF">Measured benchmarks</text>
-  <text x="56" y="86" font-family="Consolas, Menlo, monospace" font-size="13" fill="#7FA6C9">Windows 11 · x86_64 · release build · deterministic hashing embedder (isolates engine, not model inference) · 1,670-chunk corpus</text>
+  <text x="56" y="58" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="30" font-weight="700" fill="#FFFFFF">Measured benchmarks — v0.1.1</text>
+  <text x="56" y="86" font-family="Consolas, Menlo, monospace" font-size="13" fill="#7FA6C9">Windows 11 · x86_64 · release build · deterministic hashing embedder (isolates engine, not model inference) · 2,004-chunk corpus</text>
 
   <!-- ============ LATENCY CHART ============ -->
   <g transform="translate(56,120)">
     <rect width="700" height="440" rx="16" fill="#0D1729" stroke="#2C405F"/>
     <text x="24" y="34" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="17" font-weight="600" fill="#FFFFFF">Query latency by retrieval lane</text>
-    <text x="24" y="54" font-family="Consolas, Menlo, monospace" font-size="12" fill="#7FA6C9">milliseconds · lower is better</text>
+    <text x="24" y="54" font-family="Consolas, Menlo, monospace" font-size="12" fill="#7FA6C9">milliseconds · lower is better · 300 queries per lane</text>
 
-    <!-- legend -->
     <g font-family="Consolas, Menlo, monospace" font-size="12">
       <rect x="470" y="20" width="12" height="12" rx="3" fill="#3BE8C0"/><text x="488" y="31" fill="#AFC4DE">p50</text>
       <rect x="536" y="20" width="12" height="12" rx="3" fill="#8B7CF6"/><text x="554" y="31" fill="#AFC4DE">p95</text>
       <rect x="602" y="20" width="12" height="12" rx="3" fill="#FFC46B"/><text x="620" y="31" fill="#AFC4DE">p99</text>
     </g>
 
-    <!-- grid: 0..5 ms, y 400(0) -> 140(5) -->
+    <!-- 0..6 ms: y 400 -> 88, 52 px per ms -->
     <g stroke="#2C405F" stroke-width="1">
       <line x1="70" y1="400" x2="670" y2="400"/>
       <line x1="70" y1="348" x2="670" y2="348" stroke-dasharray="3 5"/>
@@ -38,46 +37,45 @@
       <line x1="70" y1="244" x2="670" y2="244" stroke-dasharray="3 5"/>
       <line x1="70" y1="192" x2="670" y2="192" stroke-dasharray="3 5"/>
       <line x1="70" y1="140" x2="670" y2="140" stroke-dasharray="3 5"/>
+      <line x1="70" y1="88" x2="670" y2="88" stroke-dasharray="3 5"/>
     </g>
     <g font-family="Consolas, Menlo, monospace" font-size="11" fill="#6E89AB" text-anchor="end">
       <text x="60" y="404">0</text><text x="60" y="352">1</text><text x="60" y="300">2</text>
-      <text x="60" y="248">3</text><text x="60" y="196">4</text><text x="60" y="144">5 ms</text>
+      <text x="60" y="248">3</text><text x="60" y="196">4</text><text x="60" y="144">5</text><text x="60" y="92">6 ms</text>
     </g>
 
-    <!-- bars: 52 px per ms -->
-    <!-- lexical: 1.42 / 2.54 / 2.74 -->
+    <!-- lexical 1.41 / 2.02 / 2.55 -->
     <g>
-      <rect x="108" y="326" width="26" height="74" rx="4" fill="url(#barA)"/>
-      <rect x="140" y="268" width="26" height="132" rx="4" fill="url(#barB)"/>
-      <rect x="172" y="258" width="26" height="142" rx="4" fill="url(#barC)"/>
+      <rect x="108" y="327" width="26" height="73" rx="4" fill="url(#barA)"/>
+      <rect x="140" y="295" width="26" height="105" rx="4" fill="url(#barB)"/>
+      <rect x="172" y="267" width="26" height="133" rx="4" fill="url(#barC)"/>
     </g>
-    <!-- vector: 0.593 / 0.898 / 1.09 -->
+    <!-- vector 0.912 / 1.29 / 1.77 -->
     <g>
-      <rect x="248" y="369" width="26" height="31" rx="4" fill="url(#barA)"/>
-      <rect x="280" y="353" width="26" height="47" rx="4" fill="url(#barB)"/>
-      <rect x="312" y="343" width="26" height="57" rx="4" fill="url(#barC)"/>
+      <rect x="248" y="353" width="26" height="47" rx="4" fill="url(#barA)"/>
+      <rect x="280" y="333" width="26" height="67" rx="4" fill="url(#barB)"/>
+      <rect x="312" y="308" width="26" height="92" rx="4" fill="url(#barC)"/>
     </g>
-    <!-- hybrid: 2.50 / 3.86 / 4.76 -->
+    <!-- hybrid 3.27 / 3.93 / 5.70 -->
     <g>
-      <rect x="388" y="270" width="26" height="130" rx="4" fill="url(#barA)"/>
-      <rect x="420" y="199" width="26" height="201" rx="4" fill="url(#barB)"/>
-      <rect x="452" y="152" width="26" height="248" rx="4" fill="url(#barC)"/>
+      <rect x="388" y="230" width="26" height="170" rx="4" fill="url(#barA)"/>
+      <rect x="420" y="196" width="26" height="204" rx="4" fill="url(#barB)"/>
+      <rect x="452" y="104" width="26" height="296" rx="4" fill="url(#barC)"/>
     </g>
-    <!-- hybrid+graph: 2.68 / 4.11 / 4.83 -->
+    <!-- hybrid+graph 3.31 / 4.27 / 5.86 -->
     <g>
-      <rect x="528" y="261" width="26" height="139" rx="4" fill="url(#barA)"/>
-      <rect x="560" y="186" width="26" height="214" rx="4" fill="url(#barB)"/>
-      <rect x="592" y="149" width="26" height="251" rx="4" fill="url(#barC)"/>
+      <rect x="528" y="228" width="26" height="172" rx="4" fill="url(#barA)"/>
+      <rect x="560" y="178" width="26" height="222" rx="4" fill="url(#barB)"/>
+      <rect x="592" y="95" width="26" height="305" rx="4" fill="url(#barC)"/>
     </g>
 
-    <!-- x labels -->
     <g font-family="Consolas, Menlo, monospace" font-size="12" fill="#AFC4DE" text-anchor="middle">
       <text x="153" y="422">lexical</text>
       <text x="293" y="422">vector (HNSW)</text>
       <text x="433" y="422">hybrid</text>
       <text x="573" y="422">hybrid+graph</text>
     </g>
-    <text x="293" y="336" font-family="Consolas, Menlo, monospace" font-size="11" fill="#8DF0D8" text-anchor="middle">593 µs p50</text>
+    <text x="293" y="300" font-family="Consolas, Menlo, monospace" font-size="11" fill="#8DF0D8" text-anchor="middle">912 µs p50</text>
   </g>
 
   <!-- ============ THROUGHPUT ============ -->
@@ -86,29 +84,28 @@
     <text x="24" y="34" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="17" font-weight="600" fill="#FFFFFF">Throughput &amp; ingestion</text>
     <text x="24" y="54" font-family="Consolas, Menlo, monospace" font-size="12" fill="#7FA6C9">queries / second · 300 timed queries per lane</text>
 
-    <!-- horizontal bars, max 1600 qps -> 420 px -->
     <g font-family="Consolas, Menlo, monospace" font-size="13">
       <text x="24" y="106" fill="#AFC4DE">vector (HNSW)</text>
-      <rect x="24" y="116" width="414" height="20" rx="6" fill="url(#barA)"/>
-      <text x="452" y="132" fill="#8DF0D8">1,575/s</text>
+      <rect x="24" y="116" width="270" height="20" rx="6" fill="url(#barA)"/>
+      <text x="308" y="132" fill="#8DF0D8">1,030/s</text>
 
       <text x="24" y="176" fill="#AFC4DE">lexical (BM25)</text>
-      <rect x="24" y="186" width="160" height="20" rx="6" fill="url(#barH)"/>
-      <text x="196" y="202" fill="#C4B8FF">609/s</text>
+      <rect x="24" y="186" width="178" height="20" rx="6" fill="url(#barH)"/>
+      <text x="216" y="202" fill="#C4B8FF">678/s</text>
 
       <text x="24" y="246" fill="#AFC4DE">hybrid (RRF)</text>
-      <rect x="24" y="256" width="99" height="20" rx="6" fill="url(#barB)"/>
-      <text x="135" y="272" fill="#C4B8FF">377/s</text>
+      <rect x="24" y="256" width="77" height="20" rx="6" fill="url(#barB)"/>
+      <text x="115" y="272" fill="#C4B8FF">295/s</text>
 
       <text x="24" y="316" fill="#AFC4DE">hybrid + graph</text>
-      <rect x="24" y="326" width="94" height="20" rx="6" fill="url(#barC)"/>
-      <text x="130" y="342" fill="#FFD79A">356/s</text>
+      <rect x="24" y="326" width="77" height="20" rx="6" fill="url(#barC)"/>
+      <text x="115" y="342" fill="#FFD79A">292/s</text>
     </g>
 
     <line x1="24" y1="366" x2="540" y2="366" stroke="#2C405F"/>
     <g font-family="Consolas, Menlo, monospace" font-size="12" fill="#7FA6C9">
-      <text x="24" y="392">ingestion      14,941 chunks/s   (5.3 MB/s)</text>
-      <text x="24" y="412">embedding       8,182 vectors/s</text>
+      <text x="24" y="392">ingestion      19,055 chunks/s   (5.6 MB/s)</text>
+      <text x="24" y="412">embedding      11,074 vectors/s</text>
     </g>
   </g>
 
@@ -125,12 +122,13 @@
 
       <text x="24" y="132" fill="#AFC4DE">int8</text>
       <rect x="120" y="120" width="129" height="18" rx="5" fill="url(#barB)"/>
-      <text x="261" y="134" fill="#C4B8FF">264 B   −74.2%</text>
+      <text x="261" y="134" fill="#C4B8FF">264 B  −74.2% · recall 0.9880 · MRR 1.0000</text>
 
       <text x="24" y="168" fill="#AFC4DE">binary 1-bit</text>
       <rect x="120" y="156" width="18" height="18" rx="5" fill="url(#barA)"/>
-      <text x="150" y="170" fill="#8DF0D8">36 B   −96.5%</text>
+      <text x="150" y="170" fill="#8DF0D8">36 B  −96.5% · recall 0.0040 · MRR 0.0133</text>
     </g>
+    <text x="24" y="190" font-family="Consolas, Menlo, monospace" font-size="11" fill="#FFC46B">Binary sign packing is not free recall: sparse hashing vectors collapse to near-random Hamming ranking.</text>
   </g>
 
   <!-- ============ SCALE CARDS ============ -->
@@ -140,14 +138,34 @@
 
     <g font-family="Segoe UI, Helvetica, Arial, sans-serif">
       <g transform="translate(24,54)"><rect width="248" height="60" rx="10" fill="#0B1424" stroke="#2C405F"/><text x="14" y="28" font-family="Consolas, Menlo, monospace" font-size="21" font-weight="700" fill="#3BE8C0">100,002</text><text x="14" y="48" font-size="12" fill="#7FA6C9">chunks ingested in ~21 s</text></g>
-      <g transform="translate(288,54)"><rect width="248" height="60" rx="10" fill="#0B1424" stroke="#2C405F"/><text x="14" y="28" font-family="Consolas, Menlo, monospace" font-size="21" font-weight="700" fill="#8B7CF6">400</text><text x="14" y="48" font-size="12" fill="#7FA6C9">tests passing, zero warnings</text></g>
+      <g transform="translate(288,54)"><rect width="248" height="60" rx="10" fill="#0B1424" stroke="#2C405F"/><text x="14" y="28" font-family="Consolas, Menlo, monospace" font-size="21" font-weight="700" fill="#8B7CF6">405</text><text x="14" y="48" font-size="12" fill="#7FA6C9">tests passing, zero warnings</text></g>
       <g transform="translate(24,126)"><rect width="248" height="60" rx="10" fill="#0B1424" stroke="#2C405F"/><text x="14" y="28" font-family="Consolas, Menlo, monospace" font-size="21" font-weight="700" fill="#FFC46B">0</text><text x="14" y="48" font-size="12" fill="#7FA6C9">unsafe blocks in engine crates</text></g>
       <g transform="translate(288,126)"><rect width="248" height="60" rx="10" fill="#0B1424" stroke="#2C405F"/><text x="14" y="28" font-family="Consolas, Menlo, monospace" font-size="21" font-weight="700" fill="#8DF0D8">1 file</text><text x="14" y="48" font-size="12" fill="#7FA6C9">schema v8 · additive migrations</text></g>
     </g>
   </g>
 
-  <text x="56" y="826" font-family="Consolas, Menlo, monospace" font-size="12" fill="#6E89AB">Reproduce locally:</text>
-  <text x="56" y="850" font-family="Consolas, Menlo, monospace" font-size="13" fill="#8DF0D8">kivara bench --chunks 2000 --queries 300 --seed 42        kivara bench --scale 100000        kivara bench --quantize</text>
-  <text x="56" y="884" font-family="Consolas, Menlo, monospace" font-size="12" fill="#6E89AB">Numbers are engine-only (hashing embedder); real ONNX/remote embeddings add model inference time. Compression is storage-only; recall is validated by the Anchor Matrix suite.</text>
-  <text x="56" y="914" font-family="Consolas, Menlo, monospace" font-size="12" fill="#6E89AB">int8 query p50 752 → 762 µs and p99 1.61 → 1.34 ms — accuracy-neutral within measurement noise. Binary 1-bit uses sign packing + Hamming scoring.</text>
+  <!-- ============ RECALL PANEL ============ -->
+  <g transform="translate(56,800)">
+    <rect width="1288" height="170" rx="16" fill="#0D1729" stroke="#2C405F"/>
+    <text x="24" y="32" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="17" font-weight="600" fill="#FFFFFF">Quantization recall vs exact f32 top-10</text>
+    <text x="24" y="52" font-family="Consolas, Menlo, monospace" font-size="12" fill="#7FA6C9">same brute-force scan path for every encoding · Recall@10 / MRR@10 · 300 queries</text>
+
+    <g font-family="Consolas, Menlo, monospace" font-size="13">
+      <text x="24" y="88" fill="#DCE8FA">f32</text>
+      <rect x="150" y="76" width="900" height="14" rx="4" fill="#2A3A55"/>
+      <text x="1070" y="89" fill="#DCE8FA">1.0000 / 1.0000</text>
+
+      <text x="24" y="118" fill="#C4B8FF">int8</text>
+      <rect x="150" y="106" width="889" height="14" rx="4" fill="url(#barB)"/>
+      <text x="1070" y="119" fill="#C4B8FF">0.9880 / 1.0000</text>
+
+      <text x="24" y="148" fill="#FFD79A">binary 1-bit</text>
+      <rect x="150" y="136" width="4" height="14" rx="4" fill="url(#barC)"/>
+      <text x="1070" y="149" fill="#FFC46B">0.0040 / 0.0133</text>
+    </g>
+  </g>
+
+  <text x="56" y="1000" font-family="Consolas, Menlo, monospace" font-size="12" fill="#6E89AB">Reproduce locally:</text>
+  <text x="56" y="1024" font-family="Consolas, Menlo, monospace" font-size="13" fill="#8DF0D8">kivara bench --chunks 2000 --queries 300 --seed 42 --quantize        kivara bench --scale 100000</text>
+  <text x="56" y="1048" font-family="Consolas, Menlo, monospace" font-size="12" fill="#6E89AB">Numbers are engine-only (hashing embedder); real ONNX/remote embeddings add inference time. int8 is the low-risk default; binary is dense-vector only.</text>
 </svg>

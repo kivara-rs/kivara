@@ -9,9 +9,10 @@
 //! resistant to decompression/pixel bombs.
 //!
 //! Payloads are stored as zlib-compressed blobs with a bounded decompressor,
-//! thumbnails are real, dependency-free PNGs derived deterministically from the
-//! content hash, and retrieval exposes zero-copy `&[u8]` windows over the
-//! stored bytes.
+//! thumbnails are deterministic 32×32 PNG patterns derived from the content
+//! hash (not decoded previews), and retrieval exposes zero-copy `&[u8]`
+//! windows over the compressed bytes. Caption/transcript text is supplied by
+//! the caller; this module performs no transcription.
 
 use std::io::{Read, Write};
 

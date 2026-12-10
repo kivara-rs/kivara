@@ -81,6 +81,28 @@ trust/provenance marker:
 A guided wizard is available with `kivara init --interactive` (language focus,
 embedding provider, quantization).
 
+### Media scope (v0.1.x) — honest by design
+
+Kivara's core strength is **ultra-fast, single-file local document, code and
+multilingual RAG in pure safe Rust**. Media support in v0.1.x is deliberately
+an asset bridge, not a vision/audio model:
+
+- `media-add` zlib-compresses the raw file bytes, probes container headers for
+  MIME/dimensions/duration, and writes a deterministic 32×32 PNG *pattern*
+  derived from the content hash (not a decoded preview).
+- Audio/video duration and video `segments` are header estimates; no pixels,
+  frames or audio samples are decoded, and no transcription is performed.
+- `media-search` matches **caller-supplied captions/transcripts** plus a
+  16-byte content fingerprint through `HashingMultimodalEmbedder`
+  (`kivara-multimodal-shared-v1`, 256 dims). An uncaptioned photograph will not
+  match `"mountain"` by visual content. Search scores combine vector cosine
+  (0.65) and caption token overlap (0.35); `--caption-only` skips the vector
+  lane. Only public assets are searchable.
+- Local neural vision/audio encoders (CLIP/SigLIP-style images, Whisper-style
+  transcription) are planned for **v0.2.0**. Names such as
+  `kivara-clip-shared-v1` were removed from the language router because they
+  described no loaded model.
+
 ---
 
 ## CLI surface
@@ -97,9 +119,9 @@ embedding provider, quantization).
 | **Migration** | `import` (JSONL / CSV / ChromaDB) |
 | **Security** | `seal` · `unseal` · `sanitize` · `keygen` · `sign` · `verify` · `policy` |
 | **Governance / retrieval recipes** | `recipe --save/--list/--rollback` · `mesh serve` · `mesh fetch` |
-| **Multimodal & memory** | `media-add/list/search/info` · `remember` · `recall` · `prune` |
+| **Media (v0.1.x scope) & memory** | `media-add/list/search/info` — compressed blobs, header probes, caption/hashing retrieval (no decoding or neural vision/ASR) · `remember` · `recall` · `prune` |
 | **Language sandboxes** | `lang-detect` · `lang-pack` · `lang-stats` · `lang-inspect` · `lang-tune` |
-| **Benchmarks** | `bench --chunks ... --queries ...` · `bench --scale 100000` · `bench --quantize` |
+| **Benchmarks** | `bench --chunks ... --queries ...` · `bench --scale 100000` · `bench --quantize[=int8\|binary]` (Recall@10/MRR@10 + byte savings) |
 
 Global: `--password` (or `KIVARA_PASSWORD`) opens sealed bundles.
 
@@ -115,9 +137,10 @@ kivara query knowledge.kiv "topic" \
 ```
 
 `--no-vector`, `--no-rerank`, `--no-graph-boost` disable individual lanes.
-`--quantize int8` on `init`/`add` gives ~75% smaller blobs;
-`kivara add ... --quantize binary` compacts vectors to 1 bit (~96.5% smaller)
-with Hamming-distance scoring.
+`--quantize int8` on `init`/`add` gives ~75% smaller blobs with measured
+0.9880 Recall@10. `kivara add ... --quantize binary` packs vectors to 1 bit
+(~96.5% smaller) with Hamming scoring, but only makes sense for dense learned
+embeddings — on hashing vectors it measures 0.0040 Recall@10 (see benchmarks).
 
 ---
 
@@ -235,7 +258,8 @@ open transparently; `kivara migrate` renames them to `.kiv` (keeping a backup).
 | `vector_index` | persisted pure-Rust HNSW graph (`KVHX` format) |
 | `entities` / `chunk_entities` / `cross_links` | knowledge graph + cross-bundle links |
 | `snapshots` / `retrieval_recipes` | time-travel state and versioned recipes with rollback |
-| `media` / `episodes` | multimodal assets and decaying agent memory |
+| `media_assets` | compressed binary assets, header probes, synthetic thumbnails, captions and hashing vectors |
+| `episodes` | decaying agent memory |
 | manifest / policy | Ed25519 signature, BLAKE3 `chunks_digest`, `BundlePolicy` |
 
 All ingestion is atomic: any failure rolls back the whole operation.
@@ -246,32 +270,42 @@ All ingestion is atomic: any failure rolls back the whole operation.
 
 ![Kivara benchmarks](assets/benchmarks.svg)
 
-`kivara bench --chunks 2000 --queries 300 --seed 42` on Windows 11 / x86_64
-release build (deterministic hashing embedder isolates the engine, not model
-inference):
+`kivara bench --chunks 2000 --queries 300 --seed 42 --quantize` on Windows 11 /
+x86_64 release build (v0.1.1; deterministic hashing embedder isolates the
+engine, not model inference). 334 documents / 2,004 chunks / 300 queries:
 
 ```
-ingestion     1,670 chunks in 0.1 s →  14,941 chunks/s ·  5.3 MB/s
-embedding     1,670 vectors in 0.2 s →   8,182 vectors/s
-hnsw build    1,670 nodes in 0.6 s
+ingestion     2,004 chunks in 0.1 s →  19,055 chunks/s ·  5.6 MB/s
+embedding     2,004 vectors in 0.2 s →  11,074 vectors/s
+hnsw build    2,004 nodes in 0.7 s
 
 lane                p50          p95          p99        qps
-lexical          1.42 ms      2.54 ms      2.74 ms       609/s
-vector (HNSW)     593 µs       898 µs      1.09 ms     1,575/s
-hybrid           2.50 ms      3.86 ms      4.76 ms       377/s
-hybrid+graph     2.68 ms      4.11 ms      4.83 ms       356/s
+lexical          1.41 ms      2.02 ms      2.55 ms       678/s
+vector (HNSW)      912 µs      1.29 ms      1.77 ms     1,030/s
+hybrid           3.27 ms      3.93 ms      5.70 ms       295/s
+hybrid+graph     3.31 ms      4.27 ms      5.86 ms       292/s
 ```
 
-| Encoding | Bytes / 256-dim vector | Reduction | HNSW p50 |
-|---|---|---|---|
-| `f32` | 1,024 B | — | 752 µs |
-| `int8` | 264 B | −74.2% | 762 µs |
-| `binary 1-bit` | 36 B | −96.5% | Hamming scoring |
+Quantization tradeoff, measured as Recall@10 / MRR@10 against exact f32
+brute-force top-10 over the **same** corpus and scan path (so HNSW approximation
+does not contaminate the measurement):
+
+| Encoding | Bytes / 256-dim vector | Reduction | Recall@10 | MRR@10 | Scan p50 | Scan p99 |
+|---|---|---|---|---|---|---|
+| `f32` | 1,024 B | — | 1.0000 | 1.0000 | 4.49 ms | 6.64 ms |
+| `int8` | 264 B | −74.2% | 0.9880 | 1.0000 | 4.33 ms | 5.90 ms |
+| `binary 1-bit` | 36 B | −96.5% | **0.0040** | **0.0133** | 3.63 ms | 4.87 ms |
+
+**Read the binary row carefully.** Sign packing works well for dense,
+zero-centred learned embeddings; on Kivara's sparse hashing vectors almost all
+sign bits agree, so Hamming ranking collapses to near-random. Binary mode is an
+opt-in edge experiment, not a free speedup. `int8` is the low-risk default.
 
 Phase 8 ingested **100,002 chunks in ~21 s**. A bounded-RAM LRU page cache and
 streaming exact top-k keep memory flat on million-vector corpora.
 
-Reproduce: `kivara bench --scale 100000`, `kivara bench --quantize`.
+Reproduce: `kivara bench --chunks 2000 --queries 300 --seed 42 --quantize`,
+`kivara bench --scale 100000`.
 
 ---
 

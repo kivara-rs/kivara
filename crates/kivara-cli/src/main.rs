@@ -243,9 +243,13 @@ enum Command {
         /// Seed for the deterministic synthetic corpus.
         #[arg(long, default_value_t = 42)]
         seed: u64,
-        /// Benchmark int8-quantized embedding storage.
-        #[arg(long)]
-        quantize: bool,
+        /// Embedding encoding to benchmark: omit for plain f32, pass the flag
+        /// alone for int8, or pass `--quantize binary` for 1-bit storage.
+        ///
+        /// Adds a Recall@10 / MRR@10 / p50 / p99 comparison against exact
+        /// f32 top-10 results.
+        #[arg(long, num_args = 0..=1, default_missing_value = "int8")]
+        quantize: Option<QuantizeMode>,
         /// Scale mode: ingest this many chunks (e.g. 100000) with a bounded
         /// query set. Dense lanes are skipped for corpora above 10k chunks.
         #[arg(long)]
@@ -428,14 +432,20 @@ enum Command {
     },
     /// Print brand and file-extension compatibility information.
     Brand,
-    /// Store an image, audio or video asset inside a .kiv bundle.
+    /// Store a compressed media blob with header probes and a caption index.
+    ///
+    /// No pixels, frames or audio samples are decoded; no neural vision or
+    /// speech model is used. Thumbnails are deterministic hash patterns.
     MediaAdd {
         /// Path to the .kiv bundle.
         #[arg(long, default_value = "index.kiv")]
         db: PathBuf,
         /// Media file to ingest (.png/.jpg/.webp/.wav/.mp3/.ogg/.mp4/.mkv).
         path: PathBuf,
-        /// Caption or transcript used for cross-modal retrieval.
+        /// Caption/transcript: drives text-to-media retrieval in v0.1.x.
+        ///
+        /// Empty captions leave only a 16-byte content fingerprint and a
+        /// modality marker, so an uncaptioned image cannot match a text query.
         #[arg(long, default_value = "")]
         caption: String,
         /// Logical collection.
@@ -445,7 +455,7 @@ enum Command {
         #[arg(long)]
         private: bool,
     },
-    /// List media assets stored in a bundle.
+    /// List stored media metadata (paths, probes, sizes, visibility).
     MediaList {
         /// Path to the .kiv bundle.
         path: PathBuf,
@@ -459,11 +469,14 @@ enum Command {
         #[arg(long)]
         json: bool,
     },
-    /// Cross-modal search: text → image, image → text, audio → text.
+    /// Search media captions and hashing shared-space vectors (text → media).
+    ///
+    /// Retrieval matches caption tokens plus a content fingerprint. There is
+    /// no visual/audio understanding; results are always public assets.
     MediaSearch {
         /// Path to the .kiv bundle.
         path: PathBuf,
-        /// Natural-language query.
+        /// Natural-language query matched against stored captions/vectors.
         query: String,
         /// Number of results.
         #[arg(long, default_value_t = 5)]
@@ -471,11 +484,11 @@ enum Command {
         /// Restrict to one media family (image/audio/video).
         #[arg(long)]
         media_type: Option<String>,
-        /// Use caption lexical matching only (offline, no vectors).
+        /// Use caption token overlap only; skip the vector lane.
         #[arg(long)]
         caption_only: bool,
     },
-    /// Inspect one stored media asset (metadata, segments, thumbnail).
+    /// Inspect stored media metadata, approximate segments and thumbnail bytes.
     MediaInfo {
         /// Path to the .kiv bundle.
         path: PathBuf,
@@ -725,7 +738,10 @@ enum MeshAction {
 enum QuantizeMode {
     /// Affine per-vector int8 quantization (~75% smaller blobs).
     Int8,
-    /// One sign bit per dimension with Hamming scoring (~96% smaller).
+    /// One sign bit per dimension with Hamming scoring (~96.5% smaller).
+    ///
+    /// Recall depends on dense learned embeddings: on sparse hashing vectors
+    /// `kivara bench --quantize binary` measures only ~0.4% Recall@10.
     Binary,
 }
 

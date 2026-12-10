@@ -602,21 +602,29 @@ impl LanguageRouter {
     pub fn select(language: &DetectedLanguage, media_type: Option<MediaType>) -> ModelRecipe {
         match media_type {
             Some(MediaType::Image) => ModelRecipe {
-                model_id: "kivara-clip-shared-v1".to_string(),
+                model_id: "kivara-multimodal-shared-v1".to_string(),
                 recipe: "text-image-shared-space".to_string(),
-                reason: "CLIP/SigLIP-style shared text↔image vector space".to_string(),
+                reason: "caption tokens plus a content fingerprint in the deterministic \
+                         shared space; no local vision model (neural CLIP/SigLIP planned \
+                         for v0.2.0)"
+                    .to_string(),
                 dimension: 256,
             },
             Some(MediaType::Audio) => ModelRecipe {
-                model_id: "kivara-whisper-transcript-v1".to_string(),
+                model_id: "kivara-multimodal-shared-v1".to_string(),
                 recipe: "audio-transcript-then-text".to_string(),
-                reason: "Whisper-style transcription followed by text retrieval".to_string(),
+                reason: "user-supplied transcript/caption plus a content fingerprint; no \
+                         local speech recognition (neural Whisper-style encoder planned \
+                         for v0.2.0)"
+                    .to_string(),
                 dimension: 256,
             },
             Some(MediaType::Video) => ModelRecipe {
-                model_id: "kivara-frame-shared-v1".to_string(),
+                model_id: "kivara-multimodal-shared-v1".to_string(),
                 recipe: "video-segment-transcript".to_string(),
-                reason: "bounded video segments routed through the shared space".to_string(),
+                reason: "header-probed segments plus caption in the shared space; no frame \
+                         decoding or embedded transcription (planned for v0.2.0)"
+                    .to_string(),
                 dimension: 256,
             },
             None => match language.script {
