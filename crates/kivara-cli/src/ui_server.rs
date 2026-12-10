@@ -367,6 +367,7 @@ fn route(
                 .to_string(),
             ))
         }
+        "/api/graph" => graph(storage, params),
         "/api/entities" => {
             let limit = parse_limit(params, 20);
             let entities = storage.top_entities(limit)?;
@@ -777,6 +778,16 @@ fn preview(content: &str, max_chars: usize) -> String {
     }
 }
 
+/// Bounded co-occurrence graph for the Studio SVG view.
+fn graph(
+    storage: &Storage,
+    params: &HashMap<String, String>,
+) -> Result<(u16, &'static str, String)> {
+    let limit = parse_limit(params, 15);
+    let graph = storage.entity_graph(limit)?;
+    Ok((200, "application/json", serde_json::to_string(&graph)?))
+}
+
 fn media_filter(params: &HashMap<String, String>) -> (MediaFilter, Option<String>) {
     let media_type = params
         .get("media_type")
@@ -1040,6 +1051,46 @@ mod tests {
     }
 
     #[test]
+    fn studio_html_graph_is_self_contained_and_interactive() {
+        assert!(
+            STUDIO_HTML.contains("/api/graph"),
+            "graph must render real co-occurrence data"
+        );
+        assert!(
+            STUDIO_HTML.contains("<svg class=\"graph\""),
+            "graph must be inline SVG"
+        );
+        assert!(
+            STUDIO_HTML.contains("onclick=\"searchEntity(this)\""),
+            "nodes must be clickable"
+        );
+        assert!(
+            STUDIO_HTML.contains("doSearch();"),
+            "clicking a node must run a playground search"
+        );
+        assert!(
+            !STUDIO_HTML.contains("<script src=") && !STUDIO_HTML.contains("cdn."),
+            "Studio must stay self-contained with zero external JS"
+        );
+    }
+
+    #[test]
+    fn studio_html_hits_dedupe_location_and_show_vote_state() {
+        assert!(
+            STUDIO_HTML.contains(".test(citation)"),
+            "location badge must be suppressed when the citation already carries it"
+        );
+        assert!(
+            STUDIO_HTML.contains("Annotated ✓") && STUDIO_HTML.contains(".vote.active"),
+            "annotation buttons need a clear active state"
+        );
+        assert!(
+            STUDIO_HTML.contains("window.__voteState"),
+            "vote state must survive re-rendering"
+        );
+    }
+
+    #[test]
     fn search_preview_preserves_chunk_line_structure() {
         let previewed = preview(
             "Title   text\nline two\n\n\n\n| a | b |\n| --- | --- |",
@@ -1104,6 +1155,49 @@ mod tests {
             value[0]["citation"]
                 .as_str()
                 .is_some_and(|text| text.contains("p. 2") && text.contains("lines 4-9"))
+        );
+    }
+
+    #[test]
+    fn graph_route_returns_nodes_and_real_edges() {
+        let storage = expect_ok(Storage::open_in_memory());
+        expect_ok(storage.add_document(
+            "a.md",
+            DocKind::Text,
+            "a",
+            &[
+                Chunk {
+                    seq: 0,
+                    content: "Kivara Corp ships fast".into(),
+                    hierarchy_path: Vec::new(),
+                    heading_level: None,
+                    char_len: 22,
+                    token_estimate: 5,
+                    metadata: json!({ "kind": "text" }),
+                },
+                Chunk {
+                    seq: 1,
+                    content: "Kivara Corp once more #rustlang".into(),
+                    hierarchy_path: Vec::new(),
+                    heading_level: None,
+                    char_len: 31,
+                    token_estimate: 6,
+                    metadata: json!({ "kind": "text" }),
+                },
+            ],
+        ));
+        let (status, _, body) = expect_ok(graph(&storage, &HashMap::new()));
+        assert_eq!(status, 200);
+        let value: Value = expect_ok(serde_json::from_str(&body));
+        assert!(
+            value["nodes"]
+                .as_array()
+                .is_some_and(|nodes| !nodes.is_empty())
+        );
+        assert!(
+            value["edges"]
+                .as_array()
+                .is_some_and(|edges| !edges.is_empty())
         );
     }
 

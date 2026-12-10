@@ -1,6 +1,6 @@
 # Kivara Launch Kit
 
-> Everything needed to publish, demo and talk about Kivara v0.1.2.
+> Everything needed to publish, demo and talk about Kivara v0.1.3.
 > Keep the tone technical, honest and specific — no "revolutionary", no
 > unverifiable benchmarks, no competitor trash-talk.
 
@@ -64,7 +64,7 @@ WASM.
 | `SECURITY.md`, `CONTRIBUTING.md` | Trust & contribution docs | Link from the landing page footer |
 
 The one-line installers, landing page and README are pinned to
-`kivara-rs/kivara`. Tag a release `v0.1.2`; the workflow publishes the five
+`kivara-rs/kivara`. Tag a release `v0.1.3`; the workflow publishes the five
 archives and `SHA256SUMS.txt` that the installers expect.
 
 For an OG image, render `assets/hero-banner.svg` to PNG at 1200×630 with
@@ -98,7 +98,7 @@ python demo/generate_demo.py --clean
 ```
 
 - [x] Pin every install command to `kivara-rs/kivara`.
-- [ ] Tag `v0.1.2`; confirm the release contains all 5 archives +
+- [ ] Tag `v0.1.3`; confirm the release contains all 5 archives +
       `SHA256SUMS.txt`.
 - [ ] Verify one installer end-to-end on a clean machine/container.
 - [ ] Render the OG image; preview `website/index.html` locally.
@@ -136,7 +136,7 @@ render `demo/demo.gif`, then attach it to the release notes and README.
 
 ## 5. Release notes (draft)
 
-**Kivara v0.1.2 — the entire RAG stack in one file**
+**Kivara v0.1.3 — the entire RAG stack in one file**
 
 Kivara is a zero-config, embedded RAG engine in pure safe Rust. One portable
 `.kiv` SQLite bundle holds your text, FTS5 index, HNSW vector graph, entity
@@ -175,7 +175,7 @@ Dual-licensed MIT OR Apache-2.0.
 
 **X / Twitter (thread, 5 posts)**
 
-1. > We shipped Kivara v0.1.2: the entire RAG stack in one portable `.kiv` file.
+1. > We shipped Kivara v0.1.3: the entire RAG stack in one portable `.kiv` file.
    > BM25 + HNSW + knowledge graph + governance, in pure safe Rust. No server,
    > no config, no cloud required. 🧵
 
@@ -196,7 +196,7 @@ Dual-licensed MIT OR Apache-2.0.
 
 **LinkedIn / longer form**
 
-> Today we're releasing Kivara v0.1.2 — an embedded RAG engine that fits in one
+> Today we're releasing Kivara v0.1.3 — an embedded RAG engine that fits in one
 > file.
 >
 > The problem we kept hitting: a RAG feature needs a vector DB, a keyword
@@ -265,7 +265,7 @@ Dual-licensed MIT OR Apache-2.0.
 
 ## 8. Distribution checklist
 
-- [ ] GitHub Release `v0.1.2` with notes (§5), 5 archives + `SHA256SUMS.txt`.
+- [ ] GitHub Release `v0.1.3` with notes (§5), 5 archives + `SHA256SUMS.txt`.
 - [ ] Landing page deployed (`website/index.html` is static — any host works).
 - [ ] README updated with the real repo URL and OG image.
 - [ ] `crates.io`: publish `kivara-core`, `kivara-embed`, `kivara-cli`.

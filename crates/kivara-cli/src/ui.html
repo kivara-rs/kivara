@@ -55,6 +55,19 @@
   .vote.good { color: var(--accent); border-color: var(--accent); }
   .vote.bad { color: var(--bad); border-color: var(--bad); }
   .vote:hover { filter: brightness(1.3); }
+  .vote.active { font-weight: 700; background: var(--panel2); box-shadow: inset 0 0 0 1px currentColor;
+      cursor: default; }
+  .graph { display: block; width: 100%; height: auto; }
+  .graph .edge { stroke: var(--accent2); stroke-linecap: round; }
+  .graph .halo { fill: var(--accent2); opacity: .16; }
+  .graph .node { fill: var(--accent2); stroke: var(--bg); stroke-width: 1.5; }
+  .graph .label { fill: var(--dim); font-size: 10px; font-family: var(--mono); text-anchor: middle;
+      pointer-events: none; }
+  .graph .graph-node { cursor: pointer; }
+  .graph .graph-node:hover .node, .graph .graph-node.selected .node { fill: var(--accent); }
+  .graph .graph-node:hover .halo, .graph .graph-node.selected .halo { opacity: .4; }
+  .graph .graph-node:focus { outline: none; }
+  .graph .graph-node:focus .node { stroke: var(--text); stroke-width: 2; }
   .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
   @media (max-width: 900px) { .grid2 { grid-template-columns: 1fr; } }
   .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; }
@@ -150,7 +163,10 @@
     </div>
     <div>
       <h2>Top knowledge-graph entities</h2>
-      <div class="panel" id="entities"><div class="muted">Loading…</div></div>
+      <div class="panel">
+        <div id="graph"><div class="muted">Loading graph…</div></div>
+        <div id="entities"><div class="muted">Loading…</div></div>
+      </div>
     </div>
   </section>
 
@@ -266,16 +282,25 @@ function clearFilter() {
   document.getElementById('rules').innerHTML = '<span class="muted">No metadata filter applied.</span>';
 }
 
+function voteKey(query, doc, chunk) {
+  return `${query || ''}|${doc || ''}|${Number(chunk) || 0}`;
+}
+
 function renderHits(hits) {
   if (!hits || hits.length === 0) return '<div class="muted">No results in this lane.</div>';
+  const asked = currentQuery || document.getElementById('q').value || '';
   return hits.map(h => {
+    const citation = String(h.citation || '');
     const location = [];
-    if (h.page_number != null) location.push('p.' + h.page_number);
-    if (h.line_start != null) {
-      location.push(h.line_end != null && h.line_end !== h.line_start
-        ? 'L' + h.line_start + '-' + h.line_end
-        : 'L' + h.line_start);
+    if (!/(\blines?\s+\d+|\bp\.\s*\d+)/.test(citation)) {
+      if (h.page_number != null) location.push('p.' + h.page_number);
+      if (h.line_start != null) {
+        location.push(h.line_end != null && h.line_end !== h.line_start
+          ? 'L' + h.line_start + '-' + h.line_end
+          : 'L' + h.line_start);
+      }
     }
+    const verdict = (window.__voteState || {})[voteKey(asked, h.document, h.chunk_id)];
     return `
     <div class="hit">
       <div class="top">
@@ -289,8 +314,8 @@ function renderHits(hits) {
       <div class="content">${esc(h.content)}</div>
       <div class="actions">
         <span class="muted" style="font-size:11px">Annotate:</span>
-        <button class="vote good" data-verdict="good" data-doc="${esc(h.document)}" data-chunk="${esc(h.chunk_id)}" onclick="voteFromButton(this)">Good</button>
-        <button class="vote bad" data-verdict="bad" data-doc="${esc(h.document)}" data-chunk="${esc(h.chunk_id)}" onclick="voteFromButton(this)">Bad</button>
+        <button class="vote good${verdict === 'good' ? ' active' : ''}" data-verdict="good" data-doc="${esc(h.document)}" data-chunk="${esc(h.chunk_id)}" onclick="voteFromButton(this)">${verdict === 'good' ? 'Annotated ✓' : 'Good'}</button>
+        <button class="vote bad${verdict === 'bad' ? ' active' : ''}" data-verdict="bad" data-doc="${esc(h.document)}" data-chunk="${esc(h.chunk_id)}" onclick="voteFromButton(this)">${verdict === 'bad' ? 'Annotated ✓' : 'Bad'}</button>
       </div>
     </div>`;
   }).join('');
@@ -315,7 +340,14 @@ async function vote(button, payload) {
       headers: { 'X-Kivara-Token': SESSION_TOKEN, 'Content-Type': 'application/json' },
       body: JSON.stringify(payload)
     });
-    button.textContent = payload.verdict === 'good' ? 'Marked good ✓' : 'Marked bad ✓';
+    window.__voteState = window.__voteState || {};
+    window.__voteState[voteKey(payload.query, payload.document_path, payload.chunk_id)] = payload.verdict;
+    const card = button.closest('.hit');
+    if (card) card.querySelectorAll('.vote').forEach(b => {
+      const active = b.dataset.verdict === payload.verdict;
+      b.classList.toggle('active', active);
+      b.textContent = active ? 'Annotated ✓' : (b.dataset.verdict === 'good' ? 'Good' : 'Bad');
+    });
     loadAnnotations(); loadObservability();
   } catch (e) { button.textContent = 'failed: ' + e.message; }
 }
@@ -405,6 +437,12 @@ async function loadAnnotations() {
   const box = document.getElementById('annotations');
   try {
     const list = await api('/api/annotations');
+    window.__voteState = {};
+    list.forEach(a => {
+      if (a.query && a.document_path && a.verdict) {
+        window.__voteState[voteKey(a.query, a.document_path, a.chunk_id)] = a.verdict;
+      }
+    });
     if (!list.length) { box.innerHTML = '<div class="muted">No annotations yet — vote on a result above.</div>'; return; }
     box.innerHTML = list.slice(0, 12).map(a => `
       <div class="metric"><span>${esc(a.query)} <span class="muted">${esc(a.document_path)}</span></span>
@@ -463,6 +501,67 @@ async function loadEntities() {
         <span class="meta">×${e.occurrences}</span>
       </div>`).join('');
   } catch (e) { box.innerHTML = `<div class="error">${esc(e.message)}</div>`; }
+}
+
+function renderGraph(graph) {
+  const nodes = Array.isArray(graph.nodes) ? graph.nodes.slice(0, 15) : [];
+  if (nodes.length === 0) return '<div class="muted">No entities extracted yet.</div>';
+  const keys = new Set(nodes.map(n => n.key));
+  const labels = new Map(nodes.map(n => [n.key, String(n.display || n.key)]));
+  const edges = (Array.isArray(graph.edges) ? graph.edges : [])
+    .filter(e => keys.has(e.source) && keys.has(e.target))
+    .slice(0, 40);
+  const W = 560, H = 250, cx = W / 2, cy = H / 2;
+  const ring = Math.min(W, H) * 0.34;
+  const positions = new Map();
+  nodes.forEach((node, i) => {
+    const angle = (2 * Math.PI * i) / nodes.length - Math.PI / 2;
+    positions.set(node.key, {
+      x: cx + ring * Math.cos(angle),
+      y: cy + ring * Math.sin(angle),
+    });
+  });
+  const lines = edges.map(edge => {
+    const a = positions.get(edge.source);
+    const b = positions.get(edge.target);
+    const weight = Math.max(1, Number(edge.weight) || 1);
+    const opacity = Math.min(0.75, 0.18 + weight * 0.09).toFixed(2);
+    return `<line class="edge" x1="${a.x.toFixed(1)}" y1="${a.y.toFixed(1)}" x2="${b.x.toFixed(1)}" y2="${b.y.toFixed(1)}" stroke-width="${Math.min(3, 1 + weight * 0.25).toFixed(1)}" stroke-opacity="${opacity}"><title>${esc(labels.get(edge.source) || edge.source)} — ${esc(labels.get(edge.target) || edge.target)} · ${weight} shared chunks</title></line>`;
+  }).join('');
+  const circles = nodes.map(node => {
+    const p = positions.get(node.key);
+    const count = Math.max(1, Number(node.occurrences) || 1);
+    const r = 5 + Math.min(7, Math.sqrt(count));
+    return `<g class="graph-node" data-entity="${esc(node.display)}" tabindex="0" role="button"
+        onclick="searchEntity(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();searchEntity(this)}">
+        <title>${esc(node.display)} · ${esc(node.kind)} · ×${count}</title>
+        <circle class="halo" cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${(r + 6).toFixed(1)}"/>
+        <circle class="node" cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${r.toFixed(1)}"/>
+        <text class="label" x="${p.x.toFixed(1)}" y="${(p.y + r + 12).toFixed(1)}">${esc(String(node.display || node.key).slice(0, 12))}</text>
+      </g>`;
+  }).join('');
+  const hint = edges.length === 0
+    ? '<div class="note">No co-occurrence links in these entities yet — click a node to search it.</div>'
+    : '<div class="note">Click a node to search its entity · line weight = shared chunks.</div>';
+  return `<svg class="graph" viewBox="0 0 ${W} ${H}" role="group" aria-label="Knowledge graph of top entities">${lines}${circles}</svg>${hint}`;
+}
+
+async function loadGraph() {
+  const box = document.getElementById('graph');
+  try {
+    box.innerHTML = renderGraph(await api('/api/graph?limit=15'));
+  } catch (e) { box.innerHTML = `<div class="error">${esc(e.message)}</div>`; }
+}
+
+function searchEntity(el) {
+  const entity = el.dataset.entity || '';
+  if (!entity) return;
+  document.querySelectorAll('.graph-node').forEach(n => n.classList.remove('selected'));
+  el.classList.add('selected');
+  const q = document.getElementById('q');
+  q.value = entity;
+  q.focus();
+  doSearch();
 }
 
 function mediaCard(item) {
@@ -576,7 +675,7 @@ document.getElementById('mediaRefreshBtn').onclick = loadMedia;
 document.getElementById('mediaQ').addEventListener('keydown', e => { if (e.key === 'Enter') searchMedia(); });
 document.getElementById('recallBtn').onclick = () => loadEpisodes(document.getElementById('episodeQ').value.trim());
 
-loadStats(); loadDocuments(); loadEntities(); loadObservability(); loadEval(); loadAnnotations();
+loadStats(); loadDocuments(); loadGraph(); loadEntities(); loadObservability(); loadEval(); loadAnnotations();
 loadMedia(); loadLanguage(); loadEpisodes(''); loadPruning();
 </script>
 </body>

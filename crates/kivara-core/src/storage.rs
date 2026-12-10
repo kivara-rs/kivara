@@ -486,6 +486,39 @@ pub struct TopEntity {
     pub occurrences: i64,
 }
 
+/// One node of the bounded Studio knowledge graph.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct EntityGraphNode {
+    /// Deduplicated entity key used by multi-hop traversal.
+    pub key: String,
+    /// Surface form shown in the UI.
+    pub display: String,
+    /// Entity kind string (`phrase`, `symbol`, `link`, `tag`).
+    pub kind: String,
+    /// Number of chunk links referencing this entity.
+    pub occurrences: i64,
+}
+
+/// One co-occurrence edge: both entities appear in the same chunk.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct EntityGraphEdge {
+    /// Source entity key.
+    pub source: String,
+    /// Target entity key.
+    pub target: String,
+    /// Number of chunks in which both entities occur.
+    pub weight: i64,
+}
+
+/// Bounded entity co-occurrence graph for the Studio SVG view.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct EntityGraph {
+    /// Highest-frequency entities, capped by the requested limit.
+    pub nodes: Vec<EntityGraphNode>,
+    /// Co-occurrence edges whose endpoints are both present in `nodes`.
+    pub edges: Vec<EntityGraphEdge>,
+}
+
 /// Inspector view of one stored chunk.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ChunkInfo {
@@ -3011,6 +3044,67 @@ impl Storage {
         Ok(out)
     }
 
+    /// Bounded co-occurrence graph for the Studio SVG view.
+    ///
+    /// Nodes are the highest-frequency entities. An edge means both endpoints
+    /// occur in the same chunk, and `weight` counts their shared chunks. Only
+    /// edges between returned nodes are included, so the payload stays small.
+    ///
+    /// # Errors
+    /// Fails on SQLite errors.
+    pub fn entity_graph(&self, limit: usize) -> Result<EntityGraph> {
+        let cap = limit.clamp(1, 100) as i64;
+        let conn = self.conn.lock();
+        let mut stmt = conn.prepare(
+            "SELECT key, display, kind, occurrences FROM entities \
+             ORDER BY occurrences DESC, key ASC LIMIT ?1",
+        )?;
+        let mut nodes = Vec::new();
+        for row in stmt.query_map(params![cap], |row| {
+            Ok(EntityGraphNode {
+                key: row.get(0)?,
+                display: row.get(1)?,
+                kind: row.get(2)?,
+                occurrences: row.get(3)?,
+            })
+        })? {
+            nodes.push(row?);
+        }
+        drop(stmt);
+
+        let keys: std::collections::BTreeSet<&str> =
+            nodes.iter().map(|node| node.key.as_str()).collect();
+        let mut stmt = conn.prepare(
+            "SELECT a.key, b.key, COUNT(DISTINCT ce_a.chunk_id) AS weight \
+             FROM chunk_entities ce_a \
+             JOIN entities a ON a.id = ce_a.entity_id \
+             JOIN chunk_entities ce_b ON ce_b.chunk_id = ce_a.chunk_id \
+             JOIN entities b ON b.id = ce_b.entity_id \
+             WHERE a.id < b.id \
+             GROUP BY a.key, b.key \
+             ORDER BY weight DESC, a.key ASC, b.key ASC \
+             LIMIT ?1",
+        )?;
+        let mut edges = Vec::new();
+        for row in stmt.query_map(params![cap.saturating_mul(3)], |row| {
+            Ok((
+                row.get::<_, String>(0)?,
+                row.get::<_, String>(1)?,
+                row.get::<_, i64>(2)?,
+            ))
+        })? {
+            let (source, target, weight) = row?;
+            if keys.contains(source.as_str()) && keys.contains(target.as_str()) {
+                edges.push(EntityGraphEdge {
+                    source,
+                    target,
+                    weight,
+                });
+            }
+        }
+        Ok(EntityGraph { nodes, edges })
+    }
+
     /// All chunks of one document in sequence order (Studio UI inspector).
     /// Returns an empty list for unknown paths.
     ///
@@ -4330,6 +4424,45 @@ mod tests {
         let limited = expect_ok(storage.top_entities(1));
         assert_eq!(limited.len(), 1);
         assert!(top.len() >= 2, "both the entity and the tag must be listed");
+    }
+
+    #[test]
+    fn entity_graph_reports_real_cooccurrence_edges() {
+        let storage = expect_ok(Storage::open_in_memory());
+        expect_ok(storage.add_document(
+            "a.md",
+            DocKind::Text,
+            "a",
+            &[
+                chunk("Kivara Corp ships fast"),
+                chunk("Kivara Corp ships again"),
+            ],
+        ));
+        expect_ok(storage.add_document(
+            "b.md",
+            DocKind::Text,
+            "b",
+            &[chunk("Kivara Corp once more #rustlang")],
+        ));
+        let graph = expect_ok(storage.entity_graph(15));
+        let key = graph
+            .nodes
+            .iter()
+            .find(|node| node.display == "Kivara Corp")
+            .map(|node| node.key.clone())
+            .unwrap_or_default();
+        assert!(!key.is_empty(), "top node must carry its dedup key");
+        assert!(
+            graph
+                .edges
+                .iter()
+                .any(|edge| edge.source == key || edge.target == key),
+            "entities sharing a chunk must produce a co-occurrence edge"
+        );
+        assert!(graph.edges.iter().all(|edge| {
+            graph.nodes.iter().any(|node| node.key == edge.source)
+                && graph.nodes.iter().any(|node| node.key == edge.target)
+        }));
     }
 
     #[test]
