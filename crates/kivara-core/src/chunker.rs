@@ -27,6 +27,57 @@ const CHARS_PER_TOKEN: f64 = 4.0;
 /// Maximum characters kept from a heading title in a hierarchy path.
 const MAX_HEADING_TITLE_CHARS: usize = 120;
 
+/// Normalizes whitespace in text that will be stored as chunk content.
+///
+/// Horizontal whitespace runs (spaces and tabs) collapse to one space, and
+/// runs of three or more newlines collapse to two. Single and double newlines
+/// are preserved so Markdown tables and fenced code blocks stay readable on
+/// inspection. Leading indentation is kept because it is structural in code
+/// blocks and nested lists rather than excessive whitespace.
+#[must_use]
+pub fn normalize_chunk_text(text: &str) -> String {
+    fn collapse_line(line: &str) -> String {
+        let indent_len = line.len() - line.trim_start_matches([' ', '\t']).len();
+        let (indent, rest) = line.split_at(indent_len);
+        let mut out = String::with_capacity(line.len());
+        out.push_str(indent);
+        let mut pending_space = false;
+        for ch in rest.trim_end_matches([' ', '\t']).chars() {
+            if ch == ' ' || ch == '\t' {
+                pending_space = true;
+            } else {
+                if pending_space {
+                    out.push(' ');
+                    pending_space = false;
+                }
+                out.push(ch);
+            }
+        }
+        out
+    }
+
+    let lines: Vec<String> = text
+        .replace("\r\n", "\n")
+        .split('\n')
+        .map(collapse_line)
+        .collect();
+    let joined = lines.join("\n");
+    let mut out = String::with_capacity(joined.len());
+    let mut newline_run = 0usize;
+    for ch in joined.chars() {
+        if ch == '\n' {
+            newline_run += 1;
+            if newline_run <= 2 {
+                out.push('\n');
+            }
+        } else {
+            newline_run = 0;
+            out.push(ch);
+        }
+    }
+    out
+}
+
 /// The detected document kind.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -721,8 +772,9 @@ impl Default for MarkdownChunker {
 impl Chunker for MarkdownChunker {
     fn chunk(&self, text: &str) -> Result<Vec<Chunk>> {
         self.config.validate()?;
+        let text = normalize_chunk_text(text);
         let mut chunks = Vec::new();
-        for section in parse_markdown(text) {
+        for section in parse_markdown(&text) {
             if section.blocks.is_empty() {
                 // Heading-only section (end of document, or two adjacent
                 // headings): keep the heading text — content is never lost.
@@ -803,7 +855,8 @@ fn chunk_single_section(
 
 impl Chunker for TextChunker {
     fn chunk(&self, text: &str) -> Result<Vec<Chunk>> {
-        chunk_single_section(paragraph_blocks(text), &self.config, DocKind::Text)
+        let text = normalize_chunk_text(text);
+        chunk_single_section(paragraph_blocks(&text), &self.config, DocKind::Text)
     }
 }
 
@@ -856,8 +909,9 @@ impl Default for CodeChunker {
 
 impl Chunker for CodeChunker {
     fn chunk(&self, text: &str) -> Result<Vec<Chunk>> {
+        let text = normalize_chunk_text(text);
         let mut chunks = chunk_single_section(
-            code_blocks(text, self.language.as_deref()),
+            code_blocks(&text, self.language.as_deref()),
             &self.config,
             DocKind::Code,
         )?;
@@ -1121,6 +1175,36 @@ mod tests {
         assert_eq!(chunks[0].content, "Hello world");
         assert!(chunks[0].hierarchy_path.is_empty());
         assert!(chunks[0].token_estimate >= 1);
+    }
+
+    #[test]
+    fn normalization_preserves_line_structure_and_collapses_excess_whitespace() {
+        let input = "Intro   with\tspaces\nline two\n\npara two\n\n\n\n# Table\n| a   b | c |\n| --- | --- |\n```rust\nfn main() {\n    let    x = 1;\n}\n```";
+        let normalized = normalize_chunk_text(input);
+        assert!(normalized.contains("Intro with spaces\nline two\n\npara two\n\n# Table"));
+        assert!(
+            !normalized.contains("\n\n\n"),
+            "3+ newlines must collapse: {normalized:?}"
+        );
+        assert!(normalized.contains("| a b | c |"));
+        assert!(
+            normalized.contains("fn main() {\n    let x = 1;\n}"),
+            "leading code indentation must survive: {normalized:?}"
+        );
+    }
+
+    #[test]
+    fn chunks_keep_markdown_tables_and_code_lines() {
+        let doc = "# Guide\nline one\nline two\n\n| a | b |\n| --- | --- |\n\n```rust\nfn f() {\n    let x = 1;\n}\n```\n";
+        let chunks = expect_ok(MarkdownChunker::new().chunk(doc));
+        let combined: String = chunks
+            .iter()
+            .map(|chunk| chunk.content.as_str())
+            .collect::<Vec<_>>()
+            .join("\n");
+        assert!(combined.contains("line one\nline two"));
+        assert!(combined.contains("| a | b |\n| --- | --- |"));
+        assert!(combined.contains("fn f() {\n    let x = 1;\n}"));
     }
 
     #[test]

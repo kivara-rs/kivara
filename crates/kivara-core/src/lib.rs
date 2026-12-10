@@ -73,6 +73,7 @@ pub use bundle::{
 };
 pub use chunker::{
     AutoChunker, Chunk, Chunker, ChunkerConfig, CodeChunker, DocKind, MarkdownChunker, TextChunker,
+    normalize_chunk_text,
 };
 pub use citation::{
     ChunkLocation, LINE_END_KEY, LINE_START_KEY, PAGE_KEY, annotate_chunks, format_citation,

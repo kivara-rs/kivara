@@ -48,7 +48,7 @@
       border: 1px solid var(--line); color: var(--dim); }
   .hit .src.hybrid { color: var(--accent); border-color: var(--accent); }
   .hit .src.graph { color: var(--warn); border-color: var(--warn); }
-  .hit .content { margin-top: 8px; color: var(--text); font-size: 13px; }
+  .hit .content { margin-top: 8px; color: var(--text); font-size: 13px; white-space: pre-wrap; }
   .hit .actions { margin-top: 10px; display: flex; gap: 6px; align-items: center; }
   .vote { font-size: 11px; padding: 3px 10px; border-radius: 999px; cursor: pointer;
           background: var(--panel2); color: var(--dim); border: 1px solid var(--line); }
@@ -68,6 +68,7 @@
   .entity .kind { font-size: 10px; color: var(--dim); text-transform: uppercase; margin-left: 6px; }
   .chunk { border: 1px solid var(--line); border-radius: 8px; padding: 10px; margin-top: 8px; background: var(--panel2); }
   .chunk .meta { color: var(--dim); font-size: 11px; font-family: var(--mono); margin-bottom: 4px; }
+  .chunk .body { white-space: pre-wrap; font-family: var(--mono); font-size: 12px; }
   .muted { color: var(--dim); font-size: 13px; }
   .error { color: var(--bad); font-size: 13px; }
   .rules { margin-top: 8px; font-size: 12px; color: var(--dim); font-family: var(--mono); }
@@ -326,14 +327,24 @@ async function doSearch() {
   if (!q) { out.innerHTML = '<div class="muted">Type a query first.</div>'; return; }
   currentQuery = q;
   out.innerHTML = '<div class="muted">Searching…</div>';
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 15000);
   try {
     let url = `/api/search?q=${encodeURIComponent(q)}&top_k=${k}`;
     if (activeFilter) url += `&metadata=${encodeURIComponent(JSON.stringify(activeFilter))}`;
-    const data = await api(url);
+    const data = await api(url, { signal: controller.signal });
+    if (!data || typeof data !== 'object' || data.error) {
+      throw new Error(String((data && data.error) || 'Invalid search response'));
+    }
     window.__lanes = data;
     paint();
-    loadObservability();
-  } catch (e) { out.innerHTML = `<div class="error">${esc(e.message)}</div>`; }
+  } catch (err) {
+    window.__lanes = null;
+    out.innerHTML = `<div class="error">${esc(String((err && err.message) || err))}</div>`;
+  } finally {
+    clearTimeout(timer);
+  }
+  loadObservability();
 }
 
 function paint() {
@@ -436,7 +447,7 @@ async function inspect(path) {
     box.innerHTML = chunks.map(c => `
       <div class="chunk">
         <div class="meta">#${c.seq} · id ${c.id} · ${c.char_len} chars ${c.hierarchy ? '· ' + esc(c.hierarchy) : ''}</div>
-        <div>${esc(c.content)}</div>
+        <div class="body">${esc(c.content)}</div>
       </div>`).join('');
   } catch (e) { box.innerHTML = `<div class="error">${esc(e.message)}</div>`; }
 }

@@ -764,11 +764,14 @@ fn hits_json(storage: &Storage, hits: &[SearchHit]) -> Value {
 }
 
 fn preview(content: &str, max_chars: usize) -> String {
-    let flat = content.split_whitespace().collect::<Vec<_>>().join(" ");
-    if flat.chars().count() <= max_chars {
-        flat
+    let normalized = kivara_core::normalize_chunk_text(content);
+    if normalized.chars().count() <= max_chars {
+        normalized
     } else {
-        let mut cut: String = flat.chars().take(max_chars).collect();
+        let mut cut: String = normalized.chars().take(max_chars).collect();
+        while cut.ends_with('\n') || cut.ends_with(' ') {
+            cut.pop();
+        }
         cut.push('…');
         cut
     }
@@ -1033,6 +1036,45 @@ mod tests {
             STUDIO_HTML.matches(".replace(").count(),
             1,
             "only the escaping helper should call replace()"
+        );
+    }
+
+    #[test]
+    fn search_preview_preserves_chunk_line_structure() {
+        let previewed = preview(
+            "Title   text\nline two\n\n\n\n| a | b |\n| --- | --- |",
+            400,
+        );
+        assert_eq!(
+            previewed,
+            "Title text\nline two\n\n| a | b |\n| --- | --- |"
+        );
+    }
+
+    #[test]
+    fn studio_html_search_never_hangs_on_failure() {
+        let search_fn = STUDIO_HTML
+            .split("async function doSearch()")
+            .nth(1)
+            .unwrap_or("")
+            .split("\nfunction paint()")
+            .next()
+            .unwrap_or("");
+        assert!(
+            search_fn.contains("try {") && search_fn.contains("catch (err)"),
+            "doSearch must guard both fetch and rendering"
+        );
+        assert!(
+            search_fn.contains("AbortController") && search_fn.contains("clearTimeout"),
+            "doSearch must bound a stalled request so Searching... cannot hang"
+        );
+        assert!(
+            search_fn.contains("data.error"),
+            "doSearch must treat error payloads as failures"
+        );
+        assert!(
+            STUDIO_HTML.contains("white-space: pre-wrap"),
+            "chunk and search content must render preserved newlines"
         );
     }
 
