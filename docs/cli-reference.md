@@ -1,6 +1,6 @@
 # CLI reference
 
-Complete command surface for `kivara` v0.1.3. For installation, the 30-second quickstart and measured benchmarks, start with the [README](../README.md).
+Complete command surface for `kivara` v0.1.4. For installation, the 30-second quickstart and measured benchmarks, start with the [README](../README.md).
 
 `kivara --help` groups commands into Core, Servers & Interactive, Snapshots & Evaluation, Security & Governance, Multilingual & Memory, and Import, Media & Diagnostics. Global flag: `--password` (or `KIVARA_PASSWORD`) opens sealed bundles.
 

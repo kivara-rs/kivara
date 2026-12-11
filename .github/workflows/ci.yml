@@ -21,6 +21,7 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: clippy, rustfmt
+          targets: wasm32-unknown-unknown
       - uses: Swatinem/rust-cache@v2
 
       # Python for the pyo3 bindings build script.
@@ -34,6 +35,8 @@ jobs:
         run: cargo clippy --all-targets -- -D warnings
       - name: cargo fmt --all -- --check
         run: cargo fmt --all -- --check
+      - name: cargo check -p kivara-wasm --target wasm32-unknown-unknown
+        run: cargo check -p kivara-wasm --target wasm32-unknown-unknown
       - name: cargo check -p kivara-py
         run: cargo check -p kivara-py
       - name: cargo check -p kivara-node

@@ -355,6 +355,11 @@ pub fn read_chroma(
         return Err(ImportError::LimitExceeded("chroma.sqlite3".into()));
     }
     let conn = Connection::open_with_flags(&db, OpenFlags::SQLITE_OPEN_READ_ONLY)?;
+    // The ChromaDB file is external and read-only, so WAL/synchronous are
+    // deliberately not applied (they would attempt to change a foreign DB).
+    // The busy handler is connection-local and keeps a concurrent Chroma
+    // writer from surfacing SQLITE_BUSY during an import.
+    conn.busy_timeout(crate::storage::BUSY_TIMEOUT)?;
     let has_collections = table_exists(&conn, "collections")?;
     let has_embeddings = table_exists(&conn, "embeddings")?;
     if !has_embeddings {

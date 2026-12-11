@@ -910,6 +910,52 @@ impl BatchEmbedder for PipelineEmbedder {
     }
 }
 
+/// Turns a lazy ONNX load failure (model download, `ORT_DYLIB_PATH` DLL
+/// mismatch, session init) into the actionable offline message.
+///
+/// `FastEmbedProvider::new` only reads static model metadata; the real
+/// download/runtime load happens on the first `embed` call, deep inside
+/// `pipeline::ingest_inputs`. Wrapping the provider at the CLI boundary means
+/// every caller (`add`, `watch`, `bench`, `mcp`, `ui`) gets the same hint.
+#[cfg(feature = "onnx")]
+struct OnnxActionableEmbedder(Arc<dyn EmbeddingProvider>);
+
+#[cfg(feature = "onnx")]
+impl EmbeddingProvider for OnnxActionableEmbedder {
+    fn model_name(&self) -> &str {
+        self.0.model_name()
+    }
+
+    fn dim(&self) -> usize {
+        self.0.dim()
+    }
+
+    fn fallback_count(&self) -> usize {
+        self.0.fallback_count()
+    }
+
+    fn embed(&self, inputs: &[&str]) -> Result<Vec<Vec<f32>>, kivara_embed::EmbedError> {
+        self.0.embed(inputs).map_err(|error| {
+            kivara_embed::EmbedError::OfflineOnnx(offline_onnx_message(&error.to_string()))
+        })
+    }
+}
+
+/// Actionable guidance for a machine where the local ONNX model or runtime
+/// cannot be loaded (no network, no cached model, mismatched `onnxruntime`
+/// DLL). Kept as a pure function so the wording is regression-tested.
+pub(crate) fn offline_onnx_message(reason: &str) -> String {
+    format!(
+        "Offline ONNX model/runtime unavailable: {reason}. Pass '--embedder hashing' for instant zero-download offline mode, or set KIVARA_HF_ENDPOINT / ORT_DYLIB_PATH."
+    )
+}
+
+/// Wraps any ONNX load failure in the actionable offline message.
+#[cfg(feature = "onnx")]
+fn onnx_unavailable(error: impl std::fmt::Display) -> anyhow::Error {
+    anyhow::anyhow!("{}", offline_onnx_message(&error.to_string()))
+}
+
 /// Selects the embedding provider. `preferred` overrides `KIVARA_EMBEDDER`;
 /// accepted values are `onnx|gemini|openai|voyage|cohere|jina|ollama|hashing`.
 /// Cloud providers are wrapped in [`AdaptiveFallbackEmbedder`] with a local
@@ -971,20 +1017,30 @@ pub(crate) fn select_embedder(
         Some(kivara_embed::ProviderKind::Onnx) => {
             #[cfg(feature = "onnx")]
             {
-                let embedder = onnx_embedder().context("create onnx embedder")?;
-                Ok((Arc::new(embedder), "onnx"))
+                // No extra `.context(...)`: the actionable offline message must
+                // be the first thing the user sees.
+                let embedder = onnx_embedder()?;
+                Ok((Arc::new(OnnxActionableEmbedder(Arc::new(embedder))), "onnx"))
             }
             #[cfg(not(feature = "onnx"))]
             {
-                bail!("kivara-embed was built without the `onnx` feature")
+                bail!(
+                    "{}",
+                    offline_onnx_message("kivara-embed was built without the `onnx` feature")
+                )
             }
         }
         Some(_) => bail!("unsupported provider: {name}"),
         None if name == "auto" => {
-            // Default chain: onnx-local → onnx → hashing (first available).
+            // Default chain: onnx-local -> onnx -> hashing (first available).
+            // A configured fallback stays graceful, but never silent: the
+            // actionable hint tells the user how to get real ONNX embeddings.
             #[cfg(feature = "onnx")]
-            if let Ok(embedder) = onnx_embedder() {
-                return Ok((Arc::new(embedder), "onnx"));
+            match onnx_embedder() {
+                Ok(embedder) => {
+                    return Ok((Arc::new(OnnxActionableEmbedder(Arc::new(embedder))), "onnx"));
+                }
+                Err(error) => eprintln!("note: {error:#}"),
             }
             #[cfg(feature = "mock")]
             {
@@ -1059,7 +1115,7 @@ fn onnx_embedder() -> Result<kivara_embed::FastEmbedProvider> {
         }
     }
     kivara_embed::FastEmbedProvider::new(kivara_embed::FastEmbedProvider::DEFAULT_MODEL)
-        .map_err(|error| anyhow::anyhow!("{error}"))
+        .map_err(onnx_unavailable)
 }
 
 /// Selects the cross-encoder reranker when one is available.
@@ -1722,5 +1778,72 @@ pub(crate) fn preview(content: &str, max_chars: usize) -> String {
         let mut cut: String = flat.chars().take(max_chars).collect();
         cut.push('…');
         cut
+    }
+}
+
+#[cfg(test)]
+mod offline_onnx_tests {
+    use super::{offline_onnx_message, onnx_unavailable};
+
+    #[test]
+    fn offline_onnx_error_is_actionable_and_names_both_escape_hatches() {
+        let message = offline_onnx_message("could not load onnxruntime.dll");
+        assert_eq!(
+            message,
+            "Offline ONNX model/runtime unavailable: could not load onnxruntime.dll. \
+             Pass '--embedder hashing' for instant zero-download offline mode, \
+             or set KIVARA_HF_ENDPOINT / ORT_DYLIB_PATH."
+        );
+        assert!(message.contains("--embedder hashing"));
+        assert!(message.contains("KIVARA_HF_ENDPOINT"));
+        assert!(message.contains("ORT_DYLIB_PATH"));
+    }
+
+    #[cfg(feature = "onnx")]
+    #[test]
+    fn onnx_load_failure_is_wrapped_in_the_actionable_message() {
+        let error = onnx_unavailable("model download failed: network unreachable");
+        assert_eq!(
+            error.to_string(),
+            offline_onnx_message("model download failed: network unreachable")
+        );
+    }
+
+    #[cfg(feature = "onnx")]
+    #[test]
+    fn lazy_embed_failure_carries_the_actionable_hint() {
+        use kivara_embed::{EmbedError, EmbeddingProvider};
+        use std::sync::Arc;
+
+        struct BrokenOnnx;
+        impl EmbeddingProvider for BrokenOnnx {
+            fn model_name(&self) -> &str {
+                "BAAI/bge-small-en-v1.5"
+            }
+            fn dim(&self) -> usize {
+                384
+            }
+            fn embed(&self, _: &[&str]) -> Result<Vec<Vec<f32>>, EmbedError> {
+                Err(EmbedError::Backend(
+                    "onnxruntime.dll is not a valid DLL".into(),
+                ))
+            }
+        }
+
+        let wrapped = super::OnnxActionableEmbedder(Arc::new(BrokenOnnx));
+        let error = wrapped
+            .embed(&["hello"])
+            .expect_err("broken ONNX must fail");
+        let message = error.to_string();
+        assert!(
+            message.starts_with("Offline ONNX model/runtime unavailable:"),
+            "{message}"
+        );
+        assert!(
+            message.contains("onnxruntime.dll is not a valid DLL"),
+            "{message}"
+        );
+        assert!(message.contains("--embedder hashing"), "{message}");
+        assert!(message.contains("ORT_DYLIB_PATH"), "{message}");
     }
 }

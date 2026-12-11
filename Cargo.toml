@@ -10,14 +10,16 @@ members = [
 ]
 
 [workspace.package]
-version = "0.1.3"
+version = "0.1.4"
 edition = "2024"
 license = "MIT OR Apache-2.0"
 repository = "https://github.com/kivara-rs/kivara"
 
 [workspace.dependencies]
-kivara-core = { path = "crates/kivara-core" }
-kivara-embed = { path = "crates/kivara-embed" }
+# The version is required for `cargo publish`: path dependencies are rewritten
+# to registry dependencies, so crates.io must be able to resolve them.
+kivara-core = { version = "0.1.4", path = "crates/kivara-core" }
+kivara-embed = { version = "0.1.4", path = "crates/kivara-embed" }
 
 anyhow = "1.0.105"
 # The vault generates salt/nonce with `getrandom` directly; the KDF and AEAD

@@ -12,7 +12,7 @@
     irm https://raw.githubusercontent.com/kivara-rs/kivara/main/install.ps1 | iex
 
 .EXAMPLE
-    .\install.ps1 -Version v0.1.3 -InstallDir "$env:USERPROFILE\bin"
+    .\install.ps1 -Version v0.1.4 -InstallDir "$env:USERPROFILE\bin"
 
 .NOTES
     Override the repository with -Repo (or $env:KIVARA_REPO) after publishing.

@@ -46,8 +46,13 @@ use crate::vector_index::{HnswIndex, HnswParams};
 /// chunks, embeddings and HNSW blobs preserved.
 pub const SCHEMA_VERSION: u32 = 8;
 
-/// How long a write waits for a competing writer before failing.
-const BUSY_TIMEOUT: Duration = Duration::from_secs(5);
+/// How long a connection waits for a competing writer before failing.
+///
+/// Every SQLite connection in the workspace uses this value so two separate
+/// OS processes (`kivara serve` + `kivara mcp`) sharing one `.kiv` file wait
+/// rather than failing with `SQLITE_BUSY`. 5 s comfortably exceeds a single
+/// ingestion transaction while keeping a stuck peer from hanging forever.
+pub const BUSY_TIMEOUT: Duration = Duration::from_secs(5);
 
 /// Number of candidate chunks whose entities seed graph expansion.
 const GRAPH_SEED_LIMIT: usize = 8;
@@ -3469,17 +3474,44 @@ fn post_filter(hits: &mut Vec<SearchHit>, filter: Option<&SearchFilter>) {
 }
 
 /// Applies the WAL/NORMAL/foreign-keys connection settings.
+///
+/// Called for every `Storage` handle, file-backed or in-memory. The busy
+/// handler is installed **first** because even `PRAGMA journal_mode=WAL` can
+/// contend with a peer process that is mid-transaction. The settings are read
+/// back and verified: silently falling back to `DELETE` journalling would
+/// reintroduce `SQLITE_BUSY` and reader/writer blocking in production.
 fn configure(conn: &Connection) -> Result<()> {
-    // `execute_batch` applies the PRAGMA assignments regardless of whether the
-    // statements return rows (setting forms like `synchronous=NORMAL` return
-    // none). The query form of `journal_mode` always returns exactly one row,
-    // so it is read back afterwards purely for logging.
-    conn.execute_batch(
-        "PRAGMA journal_mode=WAL; PRAGMA synchronous=NORMAL; PRAGMA foreign_keys=ON;",
-    )?;
-    let journal: String = conn.query_row("PRAGMA journal_mode", [], |row| row.get(0))?;
     conn.busy_timeout(BUSY_TIMEOUT)?;
-    debug!(journal_mode = %journal, "sqlite pragmas configured");
+    // Re-issuing `journal_mode=WAL` on an already-WAL database makes SQLite
+    // re-initialize the shared `-shm` file. On Windows that can transiently
+    // turn a concurrent writer's connection read-only (SQLITE_READONLY), so
+    // only the first opener performs the switch.
+    let mut journal: String = conn.query_row("PRAGMA journal_mode", [], |row| row.get(0))?;
+    if journal != "wal" && journal != "memory" {
+        conn.execute_batch("PRAGMA journal_mode=WAL;")?;
+        journal = conn.query_row("PRAGMA journal_mode", [], |row| row.get(0))?;
+    }
+    // `synchronous` and `foreign_keys` are connection-local and safe to apply
+    // on every handle. `execute_batch` also handles statements with no rows.
+    conn.execute_batch("PRAGMA synchronous=NORMAL; PRAGMA foreign_keys=ON;")?;
+    let synchronous: i64 = conn.query_row("PRAGMA synchronous", [], |row| row.get(0))?;
+    // In-memory stores have no WAL file and legitimately report `memory`.
+    if journal != "wal" && journal != "memory" {
+        return Err(StorageError::InvalidBundleState(format!(
+            "SQLite journal mode is {journal}; WAL is required for concurrent access"
+        ))
+        .into());
+    }
+    // NORMAL == 1. FULL (2) would fsync on every commit; OFF (0) risks a
+    // corrupted file after a power loss.
+    if synchronous != 1 {
+        return Err(StorageError::InvalidBundleState(format!(
+            "SQLite synchronous mode is {synchronous}; NORMAL (1) is required"
+        ))
+        .into());
+    }
+    debug!(journal_mode = %journal, synchronous, busy_timeout_ms = BUSY_TIMEOUT.as_millis() as u64,
+           "sqlite pragmas configured");
     Ok(())
 }
 
@@ -3685,6 +3717,39 @@ mod tests {
             token_estimate: (content.chars().count() / 4).max(1),
             metadata: serde_json::json!({ "kind": "text" }),
         }
+    }
+
+    #[test]
+    fn configure_enforces_wal_normal_and_five_second_busy_timeout() {
+        let dir = tempfile::tempdir().expect("tempdir");
+        let path = dir.path().join("pragmas.kiv");
+        let conn = expect_ok(Connection::open(&path));
+        expect_ok(configure(&conn));
+        let busy: i64 = expect_ok(conn.query_row("PRAGMA busy_timeout", [], |row| row.get(0)));
+        let journal: String =
+            expect_ok(conn.query_row("PRAGMA journal_mode", [], |row| row.get(0)));
+        let synchronous: i64 =
+            expect_ok(conn.query_row("PRAGMA synchronous", [], |row| row.get(0)));
+        assert!(
+            busy >= 5000,
+            "busy_timeout must be at least 5000 ms, got {busy}"
+        );
+        assert_eq!(journal, "wal");
+        assert_eq!(synchronous, 1, "synchronous must be NORMAL");
+        let foreign_keys: i64 =
+            expect_ok(conn.query_row("PRAGMA foreign_keys", [], |row| row.get(0)));
+        assert_eq!(foreign_keys, 1);
+    }
+
+    #[test]
+    fn configure_accepts_in_memory_journal_mode() {
+        let conn = expect_ok(Connection::open_in_memory());
+        expect_ok(configure(&conn));
+        let busy: i64 = expect_ok(conn.query_row("PRAGMA busy_timeout", [], |row| row.get(0)));
+        let journal: String =
+            expect_ok(conn.query_row("PRAGMA journal_mode", [], |row| row.get(0)));
+        assert!(busy >= 5000);
+        assert_eq!(journal, "memory");
     }
 
     #[test]

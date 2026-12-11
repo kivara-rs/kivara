@@ -2,7 +2,7 @@
 # Kivara one-line installer (Linux / macOS).
 #
 #   curl -fsSL https://raw.githubusercontent.com/kivara-rs/kivara/main/install.sh | sh
-#   KIVARA_VERSION=v0.1.3 sh install.sh          # pin a release
+#   KIVARA_VERSION=v0.1.4 sh install.sh          # pin a release
 #   KIVARA_REPO=my-org/kivara sh install.sh      # custom fork / mirror
 #   KIVARA_INSTALL_DIR=~/bin sh install.sh       # custom install dir
 #
@@ -59,7 +59,10 @@ fetch "$BASE/$ASSET" "$TMP/$ASSET" || fail "download failed (check KIVARA_REPO /
 fetch "$BASE/SHA256SUMS.txt" "$TMP/SHA256SUMS.txt" \
   || fail "SHA256SUMS.txt not found in the release; refusing to install unverified binary"
 
-EXPECTED="$(awk -v name="$ASSET" '$2 == name { print $1; exit }' "$TMP/SHA256SUMS.txt")"
+# GNU sha256sum emits "<hash>  <name>" in text mode and "<hash> *<name>" in
+# binary mode (the default on some platforms). Strip the optional '*' so both
+# formats are accepted, matching install.ps1's TrimStart('*').
+EXPECTED="$(awk -v name="$ASSET" '{ sub(/^\*/, "", $2); if ($2 == name) { print $1; exit } }' "$TMP/SHA256SUMS.txt")"
 [ -n "$EXPECTED" ] || fail "no checksum for $ASSET in SHA256SUMS.txt"
 if command -v sha256sum >/dev/null 2>&1; then
   ACTUAL="$(sha256sum "$TMP/$ASSET" | awk '{ print $1 }')"

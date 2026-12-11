@@ -27,6 +27,11 @@ pub enum EmbedError {
     /// The embedding backend failed at runtime.
     #[error("embedding backend failure: {0}")]
     Backend(String),
+    /// The local ONNX model/runtime could not load: no network, no cached
+    /// model or an incompatible `onnxruntime` library. The payload is the full
+    /// actionable message for the user, so it is printed without a wrapper.
+    #[error("{0}")]
+    OfflineOnnx(String),
 }
 
 /// A batched, local text → vector provider.

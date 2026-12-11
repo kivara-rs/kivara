@@ -1,6 +1,6 @@
 {
   "name": "kivara",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "description": "Kivara — ultra-fast, single-file embedded RAG engine (Node.js bindings)",
   "main": "index.js",
   "types": "index.d.ts",
@@ -17,6 +17,7 @@
   "engines": {
     "node": ">= 18"
   },
+  "files": ["index.js", "index.d.ts", "*.node"],
   "keywords": ["rag", "embeddings", "search", "sqlite", "retrieval", "napi"],
   "napi": {
     "binaryName": "kivara-node",
@@ -24,6 +25,7 @@
   },
   "scripts": {
     "build": "napi build --release --platform",
-    "build:debug": "napi build --platform"
+    "build:debug": "napi build --platform",
+    "prepublishOnly": "npm run build"
   }
 }

@@ -62,26 +62,30 @@ jobs:
           path: ${{ matrix.archive }}
 
   python-wheels:
-    name: Python wheel (${{ matrix.os }})
+    name: Python wheel (${{ matrix.os }}, py${{ matrix.python }})
     strategy:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest, macos-latest]
+        python: ["3.11", "3.12", "3.13"]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.11"
+          python-version: ${{ matrix.python }}
       - name: Install maturin
         run: pip install maturin
+      # pyo3 wheels are CPython-version specific (no abi3), so each job builds
+      # for the one interpreter setup-python put on PATH. Asking maturin for
+      # `python3.12`/`python3.13` in a 3.11-only image used to fail here.
       - name: Build wheels
         working-directory: crates/kivara-py
-        run: maturin build --release --interpreter python3.11 python3.12 python3.13
+        run: maturin build --release --interpreter python
       - uses: actions/upload-artifact@v4
         with:
-          name: wheels-${{ matrix.os }}
+          name: wheels-${{ matrix.os }}-${{ matrix.python }}
           path: target/wheels/*.whl
 
   github-release:
@@ -101,7 +105,9 @@ jobs:
         run: |
           find artifacts -type f \( -name '*.tar.gz' -o -name '*.zip' -o -name '*.whl' \) -print0 \
             | while IFS= read -r -d '' file; do
-                ( cd "$(dirname "$file")" && sha256sum "$(basename "$file")" )
+                # -t pins the "<hash>  <basename>" text-mode format so the
+                # installers never see a binary-mode '*' prefix.
+                ( cd "$(dirname "$file")" && sha256sum -t "$(basename "$file")" )
               done > SHA256SUMS.txt
           sort -o SHA256SUMS.txt SHA256SUMS.txt
           echo "--- SHA256SUMS.txt ---"
