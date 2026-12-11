@@ -4,6 +4,8 @@ description = "Node.js bindings for the Kivara single-file embedded RAG engine (
 version.workspace = true
 edition.workspace = true
 license.workspace = true
+repository.workspace = true
+keywords = ["rag", "embeddings", "nodejs", "sqlite", "search"]
 
 [lib]
 name = "kivara_node"

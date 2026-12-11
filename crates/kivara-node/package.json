@@ -5,6 +5,15 @@
   "main": "index.js",
   "types": "index.d.ts",
   "license": "MIT OR Apache-2.0",
+  "author": "Kivara Contributors",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kivara-rs/kivara.git"
+  },
+  "homepage": "https://github.com/kivara-rs/kivara#readme",
+  "bugs": {
+    "url": "https://github.com/kivara-rs/kivara/issues"
+  },
   "engines": {
     "node": ">= 18"
   },

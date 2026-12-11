@@ -4,6 +4,8 @@ description = "Kivara command line interface: init, add, query, ui, watch, bench
 version.workspace = true
 edition.workspace = true
 license.workspace = true
+repository.workspace = true
+keywords = ["rag", "cli", "vector-search", "search", "embeddings"]
 
 [[bin]]
 name = "kivara"

@@ -4,6 +4,8 @@ description = "Kivara WebAssembly micro-runtime: in-memory .kiv bundles, chunkin
 version.workspace = true
 edition.workspace = true
 license.workspace = true
+repository.workspace = true
+keywords = ["rag", "wasm", "vector-search", "embeddings", "sqlite"]
 
 [lib]
 crate-type = ["cdylib", "rlib"]

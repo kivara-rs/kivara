@@ -4,6 +4,8 @@ description = "Kivara single-file embedded RAG core: transactional storage, stru
 version.workspace = true
 edition.workspace = true
 license.workspace = true
+repository.workspace = true
+keywords = ["rag", "vector-search", "sqlite", "hybrid-search", "embeddings"]
 
 [features]
 default = ["pdf", "html", "docx", "sqlite"]

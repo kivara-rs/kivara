@@ -13,7 +13,7 @@ Build `Kivara` (`.kiv` file format), a zero-config, production-grade, embedded R
    - 100% local, offline-first embedding & cross-encoder reranking using `fastembed` (ONNX Runtime) with lazy model loading and batching.
 3. `crates/kivara-cli`:
    - High-performance CLI built with `clap` (`kivara init`, `kivara add`, `kivara query`, `kivara stats`).
-4. `crates/kivara-py` (Phase 2):
+4. `crates/kivara-py`:
    - Python bindings via `pyo3` + `maturin`.
 
 ## Strict Engineering Standards

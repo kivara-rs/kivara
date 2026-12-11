@@ -55,8 +55,9 @@ WASM.
 | `assets/architecture.svg` | Architecture diagram for README, blog, docs | 1600×940 |
 | `assets/benchmarks.svg` | Benchmark dashboard | 1400×940, all numbers reproducible |
 | `website/index.html` | Landing page | Static, no build step, no external assets; references `../assets/*.svg` |
-| `README.md` | Primary docs | Full CLI/API/security/benchmark reference |
-| `LAUNCH_KIT.md` | This file | Messaging, posts, checklist |
+| `README.md` | Primary docs | Positioning, quickstart, measured benchmarks |
+| `docs/cli-reference.md`, `docs/guides.md` | Deep reference | CLI, APIs, providers, federation, security |
+| `.github/launch-notes.md` | This file | Messaging, posts, checklist |
 | `install.sh` / `install.ps1` | One-line installers | SHA-256 verified, idempotent PATH |
 | `.github/workflows/release.yml` | Release artifacts | 5 targets + `SHA256SUMS.txt` |
 | `demo/generate_demo.py` | Offline demo corpus + command scripts | stdlib only, deterministic |
@@ -102,7 +103,7 @@ python demo/generate_demo.py --clean
       `SHA256SUMS.txt`.
 - [ ] Verify one installer end-to-end on a clean machine/container.
 - [ ] Render the OG image; preview `website/index.html` locally.
-- [ ] Confirm README links resolve (`assets/`, `SECURITY.md`, `LAUNCH_KIT.md`).
+- [ ] Confirm README links resolve (`assets/`, `docs/`, `SECURITY.md`, `CONTRIBUTING.md`).
 - [ ] Confirm `kivara brand` prints the correct primary/legacy extensions.
 - [ ] Re-run `kivara bench --chunks 2000 --queries 300 --seed 42 --quantize` on
       the release binary and update `assets/benchmarks.svg` / README if the

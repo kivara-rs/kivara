@@ -19,11 +19,16 @@ classifiers = [
     "Programming Language :: Python :: 3.9",
     "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
-    "Python :: 3.12",
+    "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
     "Programming Language :: Rust",
     "Topic :: Text Processing :: Indexing",
 ]
+
+[project.urls]
+Homepage = "https://github.com/kivara-rs/kivara"
+Repository = "https://github.com/kivara-rs/kivara"
+Issues = "https://github.com/kivara-rs/kivara/issues"
 
 [tool.maturin]
 # The extension module feature is already enabled in Cargo.toml; builds are
