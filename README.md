@@ -48,6 +48,10 @@ kivara ui knowledge.kiv --open
 
 Also available: `kivara chat knowledge.kiv` (terminal REPL), `kivara serve knowledge.kiv --port 8080 --token secret` (REST), and `kivara init --interactive` (guided setup).
 
+**See it in action** — offline ingest, hybrid search with exact citations, and the interactive SVG knowledge graph:
+
+![Kivara live demo](assets/demo.gif)
+
 ## Every surface, same engine
 
 **Python** — `pip install kivara` (maturin wheel; GIL released around search):
