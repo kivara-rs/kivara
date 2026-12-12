@@ -2,9 +2,9 @@
 //!
 //! `.kiv` is the primary bundle extension; `.kivra` is the legacy extension
 //! used before the `.kiv` brand elevation. Bundles are SQLite databases, so the
-//! bytes are identical — extension handling is purely a path concern. This
-//! module centralizes that concern so the CLI, Node bindings, Python bindings
-//! and Studio all accept both extensions with zero user friction.
+//! bytes are identical. Extension handling is only a path concern, so this
+//! module centralizes it. The CLI, Node bindings, Python bindings and Studio
+//! all accept both extensions.
 
 use std::path::{Path, PathBuf};
 

@@ -149,8 +149,8 @@ function Add-Output {
     }
 }
 
-Add-Output "Kivara offline demo — one .kiv file, zero config, 100% local`r`n"
-$transcript.Add('Kivara offline demo — one .kiv file, zero config, 100% local')
+Add-Output "Kivara offline demo: one .kiv file, zero config, 100% local`r`n"
+$transcript.Add('Kivara offline demo: one .kiv file, zero config, 100% local')
 
 foreach ($step in $steps) {
     Write-Log ('recording: ' + $step.label)
@@ -197,7 +197,7 @@ if ($agg) {
     if ($LASTEXITCODE -eq 0) { Write-Log "wrote $gifPath" }
     else { Write-Log 'agg failed; the .cast file is still replayable' }
 } else {
-    Write-Log 'agg not found — skipping GIF. Install it and run: agg demo/demo.cast demo/demo.gif'
+    Write-Log 'agg not found; skipping GIF. Install it and run: agg demo/demo.cast demo/demo.gif'
     Write-Log 'The .cast file is replayable with: asciinema play demo/demo.cast'
 }
 

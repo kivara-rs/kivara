@@ -305,7 +305,7 @@ pub(crate) fn interactive_init(
     path: &Path,
     quantize: Option<crate::QuantizeMode>,
 ) -> Result<WizardConfig> {
-    println!("Kivara setup — press Enter to accept each default.");
+    println!("Kivara setup: press Enter to accept each default.");
     let default_language = if path.to_string_lossy().contains("amharic") {
         "amharic"
     } else {

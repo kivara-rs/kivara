@@ -1,10 +1,10 @@
 //! Version-control-friendly snapshots, diffs and rollback payloads.
 //!
 //! A snapshot is a compact JSON document stored inside the `.kiv` bundle. It
-//! captures document metadata and chunk text/metadata/hashes but deliberately
-//! **not** embeddings, the FTS index, the HNSW graph or entity links — those
-//! are derived artifacts that can be rebuilt (cheaply, thanks to the
-//! content-addressed embedding cache) after a rollback.
+//! captures document metadata and chunk text, metadata and hashes. It does not
+//! store embeddings, the FTS index, the HNSW graph or entity links. Those are
+//! derived artifacts; rollback rebuilds them, using the content-addressed
+//! embedding cache where possible.
 
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -51,7 +51,7 @@ pub struct SnapshotChunk {
     pub metadata: String,
     /// `public` or `private`.
     pub visibility: String,
-    /// BLAKE3 hash of `content` — the healing/diff identity of a chunk.
+    /// BLAKE3 hash of `content`, used as the healing and diff identity of a chunk.
     pub chunk_hash: String,
 }
 

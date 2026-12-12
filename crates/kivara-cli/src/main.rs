@@ -1,5 +1,5 @@
 #![forbid(unsafe_code)]
-//! `kivara` — command line front end for the Kivara embedded RAG engine.
+//! `kivara`: command line front end for the Kivara embedded RAG engine.
 //!
 //! Surfaces: [`init`](Command::Init), [`add`](Command::Add),
 //! [`query`](Command::Query), [`ask`](Command::Ask), [`chat`](Command::Chat)
@@ -37,11 +37,7 @@ use kivara_embed::{EmbeddingProvider, HashingEmbedder};
 const EMBED_DIM: usize = HashingEmbedder::DEFAULT_DIM;
 
 #[derive(Debug, Parser)]
-#[command(
-    name = "kivara",
-    version,
-    about = "Kivara — single-file embedded RAG engine"
-)]
+#[command(name = "kivara", version, about = "Single-file embedded RAG engine")]
 struct Cli {
     #[command(subcommand)]
     command: Command,
@@ -1446,7 +1442,7 @@ fn run(cli: Cli) -> Result<()> {
             let storage =
                 Storage::open(&path).with_context(|| format!("open {}", path.display()))?;
             let report = storage.diagnose()?;
-            println!("kivara doctor — {}", path.display());
+            println!("kivara doctor: {}", path.display());
             println!(
                 "  {} collection(s): {}",
                 report.collections.len(),
@@ -1461,7 +1457,7 @@ fn run(cli: Cli) -> Result<()> {
                 report.documents, report.chunks, report.embeddings, report.entities
             );
             if report.issues.is_empty() {
-                println!("  [ok] healthy — no issues found");
+                println!("  [ok] healthy: no issues found");
             }
             for issue in &report.issues {
                 println!(
@@ -1480,7 +1476,7 @@ fn run(cli: Cli) -> Result<()> {
                 println!("  repairs applied: {fixed}");
                 let after = storage.diagnose()?;
                 if after.healthy {
-                    println!("  [ok] healthy after repair — 100% recovered");
+                    println!("  [ok] healthy after repair: 100% recovered");
                 } else {
                     bail!(
                         "{} non-repairable issue(s) remain (see above)",

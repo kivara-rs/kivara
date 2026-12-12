@@ -1,6 +1,6 @@
 //! Lightweight LAN knowledge mesh with authenticated bundle transfer.
 //!
-//! The protocol is deliberately small and pure Rust: a fixed magic header,
+//! The protocol is small and pure Rust: a fixed magic header,
 //! a length-prefixed JSON envelope over TCP, and Ed25519 signatures over the
 //! exact bundle bytes. Discovery uses a bounded UDP probe; no external C
 //! library, daemon or Python runtime is involved.

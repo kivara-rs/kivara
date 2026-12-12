@@ -356,7 +356,7 @@ pub fn read_chroma(
     }
     let conn = Connection::open_with_flags(&db, OpenFlags::SQLITE_OPEN_READ_ONLY)?;
     // The ChromaDB file is external and read-only, so WAL/synchronous are
-    // deliberately not applied (they would attempt to change a foreign DB).
+    // not applied here, since they would try to change a foreign DB.
     // The busy handler is connection-local and keeps a concurrent Chroma
     // writer from surfacing SQLITE_BUSY during an import.
     conn.busy_timeout(crate::storage::BUSY_TIMEOUT)?;

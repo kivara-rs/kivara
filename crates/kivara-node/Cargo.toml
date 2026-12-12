@@ -22,8 +22,8 @@ napi.workspace = true
 napi-derive.workspace = true
 serde_json.workspace = true
 
-# NOTE: the workspace `[lints]` (including `unsafe_code = "forbid"`) is
-# deliberately not inherited here: the `#[napi]` macro expansion emits unsafe
-# N-API calls inside this crate. All engine crates remain unsafe-free.
+# NOTE: the workspace `[lints]` (including `unsafe_code = "forbid"`) is not
+# inherited here because the `#[napi]` macro expansion emits unsafe N-API calls
+# in this crate. All engine crates remain free of unsafe code.
 [lints.rust]
 unsafe_code = "allow"

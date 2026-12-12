@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 620" width="1600" height="620" role="img" aria-labelledby="title desc">
-  <title id="title">Kivara — one portable .kiv file, zero config</title>
-  <desc id="desc">Hero banner for Kivara, the ultra-fast single-file embedded RAG engine in safe Rust.</desc>
+  <title id="title">Kivara: one portable .kiv file, zero config</title>
+  <desc id="desc">Hero banner for Kivara, a fast single-file embedded RAG engine in safe Rust.</desc>
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0" stop-color="#070B16"/>
@@ -65,7 +65,7 @@
       Hybrid BM25 + HNSW search, a knowledge graph, embeddings and
     </text>
     <text x="0" y="322" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="20" fill="#AFC4DE">
-      governance — in a portable SQLite bundle. Pure safe Rust. No server.
+      governance, in a portable SQLite bundle. Safe Rust. No server.
     </text>
 
     <!-- feature chips -->

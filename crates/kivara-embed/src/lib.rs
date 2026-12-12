@@ -4,7 +4,7 @@
 //! 100% local, offline-first embedding & reranking providers for Kivara.
 //!
 //! Two backends share one surface:
-//! - **`onnx` feature (default)** — [`FastEmbedProvider`] and
+//! - **`onnx` feature (default)**: [`FastEmbedProvider`] and
 //!   [`FastEmbedReranker`] run quantized/full ONNX models (e.g.
 //!   `BAAI/bge-small-en-v1.5`, `BGERerankerBase`) via the `fastembed` crate.
 //!   Models load lazily on first use; dimension and model identity come from
@@ -12,7 +12,7 @@
 //!   ONNX Runtime library is loaded dynamically at runtime (`ORT_DYLIB_PATH`)
 //!   and model files are fetched from the Hugging Face endpoint configured by
 //!   `HF_ENDPOINT`.
-//! - **`mock` feature (default)** — [`HashingEmbedder`] (deterministic
+//! - **`mock` feature (default)**: [`HashingEmbedder`] (deterministic
 //!   feature-hashing, used for offline tests and as an automatic fallback) and
 //!   [`MockReranker`] (keyword overlap) keep tests fast and deterministic.
 
@@ -352,7 +352,7 @@ mod onnx_backend {
             self.model.clone()
         }
 
-        /// Creates a provider from model files on local disk — zero network.
+        /// Creates a provider from model files on local disk, with no network use.
         ///
         /// Reads `{dir}/model.onnx` plus the tokenizer files
         /// (`tokenizer.json`, `tokenizer_config.json`, `config.json`,

@@ -1,6 +1,6 @@
 //! Embedded Kivara Studio: a tiny HTTP server (`tiny_http`) that serves a
 //! self-contained single-page UI (`ui.html`) plus a JSON API over one
-//! `.kiv` file — stats, per-lane search breakdowns, document/chunk
+//! `.kiv` file: stats, per-lane search breakdowns, document/chunk
 //! inspector and knowledge-graph entities.
 
 use std::collections::HashMap;
@@ -733,9 +733,25 @@ fn hits_json(storage: &Storage, hits: &[SearchHit]) -> Value {
                     || kivara_core::TrustLevel::TrustedLocal.as_str(),
                     |entry| entry.trust_level.as_str(),
                 );
-                let provenance = security
+                let citation = kivara_core::format_citation(index + 1, hit);
+                // A chunk written before provenance tracking has an empty label.
+                // Fall back to the hit's own location so exported traces never
+                // contain an empty provenance field.
+                let stored = security
                     .as_ref()
-                    .map_or_else(String::new, |entry| entry.provenance.clone());
+                    .map(|entry| entry.provenance.trim())
+                    .filter(|value| !value.is_empty());
+                let provenance = match stored {
+                    Some(value) => value.to_string(),
+                    None => {
+                        let document = hit.document_path.trim();
+                        if document.is_empty() {
+                            citation.clone()
+                        } else {
+                            document.to_string()
+                        }
+                    }
+                };
                 let marker = kivara_core::provenance_marker(
                     security.as_ref().map_or_else(
                         || kivara_core::TrustLevel::TrustedLocal,
@@ -753,7 +769,7 @@ fn hits_json(storage: &Storage, hits: &[SearchHit]) -> Value {
                     "page_number": hit.page_number,
                     "line_start": hit.line_start,
                     "line_end": hit.line_end,
-                    "citation": kivara_core::format_citation(index + 1, hit),
+                    "citation": citation,
                     "trust_level": trust,
                     "provenance": provenance,
                     "trust_marker": marker,
@@ -1048,6 +1064,10 @@ mod tests {
             1,
             "only the escaping helper should call replace()"
         );
+        assert!(
+            STUDIO_HTML.contains("function normalizeTrace(trace)"),
+            "trace export must fill provenance before writing the JSON file"
+        );
     }
 
     #[test]
@@ -1267,6 +1287,26 @@ mod tests {
         assert!(body.contains("vector_hnsw"));
         assert!(body.contains("rrf_fusion_and_graph_boost"));
         assert!(body.contains("steps"));
+        let report: Value = expect_ok(serde_json::from_str(&body));
+        let mut checked = 0;
+        if let Some(steps) = report.get("steps").and_then(Value::as_array) {
+            for step in steps {
+                for field in ["top", "results"] {
+                    if let Some(hits) = step.get(field).and_then(Value::as_array) {
+                        for hit in hits {
+                            let provenance = hit
+                                .get("provenance")
+                                .and_then(Value::as_str)
+                                .unwrap_or_default();
+                            assert!(!provenance.is_empty(), "trace hit has empty provenance");
+                            assert_eq!(provenance, "doc.md");
+                            checked += 1;
+                        }
+                    }
+                }
+            }
+        }
+        assert!(checked > 0, "trace export should contain at least one hit");
         let observability = expect_ok(storage.observability());
         assert_eq!(observability.queries, 1);
     }

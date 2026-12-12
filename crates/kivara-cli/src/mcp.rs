@@ -9,7 +9,7 @@
 //! `kivara_remember`, `kivara_recall`, `kivara_prune_preview`.
 //! Resources: `kivara://documents`, `kivara://entities`.
 //!
-//! Logging goes to stderr only — stdout carries protocol messages.
+//! Logging goes to stderr only; stdout carries protocol messages.
 
 use std::io::BufRead;
 use std::path::PathBuf;

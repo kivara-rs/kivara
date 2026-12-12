@@ -1,7 +1,7 @@
 #![forbid(unsafe_code)]
 //! # Kivara Core
 //!
-//! The engine core of **Kivara**, an ultra-fast, single-file embedded RAG engine.
+//! The engine core of **Kivara**, a fast, single-file embedded RAG engine.
 //!
 //! Everything a `.kiv` bundle (or a legacy `.kivra` file) contains lives in
 //! [`storage::Storage`]: documents, structure-aware [`chunker::Chunk`]s, an
@@ -14,15 +14,15 @@
 //! bindings and `kivara watch`.
 //!
 //! Layering:
-//! - [`paths`] — `.kiv` / `.kivra` extension resolution and migration planning.
-//! - [`loader`] — PDF/HTML/DOCX/code/text ingestion into plain text.
-//! - [`chunker`] — pure text → [`chunker::Chunk`] segmentation, no I/O.
-//! - [`graph`] — entity extraction for chunk-entity linking.
-//! - [`vector_index`] — pure-Rust HNSW graph with binary (de)serialization.
-//! - [`storage`] — transactional persistence + lexical/vector/hybrid search.
-//! - [`pipeline`] — end-to-end ingestion shared by all front ends.
-//! - [`search`] — retrieval math and result types shared by all of the above.
-//! - [`error`] — the single typed error surface of the crate.
+//! - [`paths`]: `.kiv` / `.kivra` extension resolution and migration planning.
+//! - [`loader`]: PDF/HTML/DOCX/code/text ingestion into plain text.
+//! - [`chunker`]: pure text → [`chunker::Chunk`] segmentation, no I/O.
+//! - [`graph`]: entity extraction for chunk-entity linking.
+//! - [`vector_index`]: pure-Rust HNSW graph with binary (de)serialization.
+//! - [`storage`]: transactional persistence plus lexical/vector/hybrid search.
+//! - [`pipeline`]: end-to-end ingestion shared by all front ends.
+//! - [`search`]: retrieval math and result types shared by the modules above.
+//! - [`error`]: the single typed error surface of the crate.
 
 #[cfg(feature = "sqlite")]
 pub mod bundle;

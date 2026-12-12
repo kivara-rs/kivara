@@ -47,7 +47,7 @@ pub(crate) fn run(
             true,
         )?;
         if hits.is_empty() {
-            println!("No relevant context found in the index — nothing to answer from.");
+            println!("No relevant context found in the index, so there is nothing to answer from.");
             println!("Hint: run `kivara add {}` first.", storage_path.display());
             return Ok(());
         }

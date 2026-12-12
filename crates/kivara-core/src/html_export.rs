@@ -3,7 +3,7 @@
 //! [`render_html`] produces one HTML file with all data and logic inlined:
 //! public chunks (text + dense vectors), precomputed **token centroids** so a
 //! browser can build a query vector without loading any model, a BM25 lexical
-//! lane, a cosine vector lane and RRF fusion. Nothing is fetched at runtime —
+//! lane, a cosine vector lane and RRF fusion. Nothing is fetched at runtime;
 //! opening the file locally is enough.
 //!
 //! Privacy is enforced twice: [`Storage::public_chunks`] excludes private
@@ -113,8 +113,8 @@ pub fn sanitize_chunks(chunks: &[HtmlChunk]) -> (Vec<HtmlChunk>, usize) {
 ///
 /// Each token's centroid is the mean of the normalized vectors of the chunks
 /// containing it. The browser can therefore construct a query vector by
-/// averaging the centroids of the query tokens — a genuine offline semantic
-/// lane that requires no model download or network access.
+/// averaging the centroids of the query tokens. That gives a small offline
+/// semantic lane with no model download or network access.
 fn build_centroids(chunks: &[HtmlChunk]) -> BTreeMap<String, Vec<f32>> {
     let mut accumulators: HashMap<String, (Vec<f64>, usize)> = HashMap::new();
     for chunk in chunks {

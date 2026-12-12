@@ -129,7 +129,7 @@ fn flush(
                 summary.indexed, summary.deduplicated, summary.failed
             ),
             // Chunks were already committed file-by-file; only the embedding
-            // step failed. Keep watching — the next change retries it.
+            // step failed. Keep watching; the next change retries it.
             Err(error) => eprintln!(
                 "[watch] batch partially failed ({error:#}); embeddings retry on the next change"
             ),

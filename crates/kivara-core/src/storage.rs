@@ -8,8 +8,8 @@
 //! HNSW graph ([`crate::vector_index`]) and a lightweight knowledge graph
 //! (`entities` / `chunk_entities`).
 //!
-//! All mutations run inside a single transaction: a failure at any point —
-//! including chunk validation — rolls the whole operation back. The engine is
+//! All mutations run inside a single transaction. A failure at any point,
+//! including chunk validation, rolls the whole operation back. The engine is
 //! thread-safe: `Storage` is `Send + Sync` and every call serializes on the
 //! connection. The HNSW index is kept in memory per `Storage` handle, lazily
 //! loaded from (or rebuilt from) the persisted blob, and refreshed whenever
@@ -1912,8 +1912,8 @@ impl Storage {
     // -----------------------------------------------------------------------
 
     /// Returns the cached in-memory index for `model` + `collection` when it
-    /// exists and is still fresh (embedding count unchanged — another handle
-    /// may have written since).
+    /// exists and is still fresh (embedding count unchanged since another
+    /// handle last wrote).
     fn cached_index(
         &self,
         model: &str,
@@ -2531,7 +2531,7 @@ impl Storage {
     }
 
     /// Returns `(chunk_id, content)` pairs still missing an embedding for
-    /// `model`, oldest first — the work list for batched embedding.
+    /// `model`, oldest first. This is the work list for batched embedding.
     ///
     /// # Errors
     /// Fails on SQLite errors.
@@ -3151,7 +3151,7 @@ impl Storage {
 }
 
 /// One stored embedding row captured before a re-index, copied verbatim onto
-/// a healed chunk (quantization encoding preserved — no decode/re-encode).
+/// a healed chunk, preserving the quantization encoding without decoding it.
 struct PriorEmbedding {
     model: String,
     dim: i64,
@@ -3585,7 +3585,7 @@ fn configure(conn: &Connection) -> Result<()> {
     Ok(())
 }
 
-/// BLAKE3 hex hash of document content — the deduplication key.
+/// BLAKE3 hex hash of document content, used as the deduplication key.
 #[must_use]
 pub fn content_hash(text: &str) -> String {
     blake3::hash(text.as_bytes()).to_hex().to_string()
@@ -4340,7 +4340,7 @@ mod tests {
         expect_ok(storage.persist_vector_index("m1"));
 
         // A new document + embedding invalidates the cached graph and makes
-        // the persisted blob stale (count drift) — the next search rebuilds.
+        // the persisted blob stale (count drift), so the next search rebuilds.
         expect_ok(storage.add_document(
             "vec2.md",
             DocKind::Text,

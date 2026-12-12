@@ -8,10 +8,10 @@
 //! probing, synthetic thumbnail PNGs and caller-supplied captions. The shared
 //! space is a hashing feature map: caption/transcript tokens carry weight 1.0,
 //! a modality marker 0.15 and four 4-byte BLAKE3 chunks of the raw bytes 0.35.
-//! It is *not* a learned embedding — there is no local CLIP, SigLIP or Whisper
+//! It is *not* a learned embedding. There is no local CLIP, SigLIP or Whisper
 //! encoder, no pixel/frame decoding and no speech recognition. Retrieval is
 //! therefore caption-dependent: an uncaptioned photograph does not match a
-//! text query merely because of its visual content.
+//! text query based on visual content alone.
 //!
 //! [`TextProviderMultimodalEmbedder`] adapts an existing text
 //! [`EmbeddingProvider`] (local ONNX via `FastEmbedProvider`, or an

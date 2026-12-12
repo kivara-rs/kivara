@@ -145,7 +145,7 @@ pub fn snapshots(path: &Path) -> Result<()> {
         .list_snapshots()
         .map_err(|error| anyhow::anyhow!("{error:#}"))?;
     if list.is_empty() {
-        println!("no snapshots yet — use `kivara snapshot <name>`");
+        println!("no snapshots yet; use `kivara snapshot <name>`");
         return Ok(());
     }
     for info in list {
@@ -297,7 +297,7 @@ pub fn eval_list(path: &Path) -> Result<()> {
         .eval_cases()
         .map_err(|error| anyhow::anyhow!("{error:#}"))?;
     if cases.is_empty() {
-        println!("no eval cases — use `kivara eval-add`");
+        println!("no eval cases; use `kivara eval-add`");
         return Ok(());
     }
     for case in cases {
@@ -326,7 +326,7 @@ pub fn eval(
         .eval_cases()
         .map_err(|error| anyhow::anyhow!("{error:#}"))?;
     if cases.is_empty() {
-        println!("no eval cases stored — nothing to evaluate");
+        println!("no eval cases stored; nothing to evaluate");
         return Ok(());
     }
     let baseline_report: Option<EvalReport> = match baseline {
@@ -504,7 +504,7 @@ pub fn cost(
         if !failures.is_empty() {
             bail!("no readable input files");
         }
-        println!("no text to embed — estimated cost: $0.00");
+        println!("no text to embed; estimated cost: $0.00");
         return Ok(());
     }
     let refs: Vec<&str> = texts.iter().map(String::as_str).collect();

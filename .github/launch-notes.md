@@ -1,8 +1,8 @@
 # Kivara Launch Kit
 
-> Everything needed to publish, demo and talk about Kivara v0.1.5.
-> Keep the tone technical, honest and specific — no "revolutionary", no
-> unverifiable benchmarks, no competitor trash-talk.
+> Everything needed to publish, demo and discuss Kivara v0.1.6.
+> Keep the tone technical, honest and specific. No "revolutionary" claims,
+> unverifiable benchmarks or competitor trash-talk.
 
 ---
 
@@ -10,8 +10,8 @@
 
 **One-liner**
 
-> Kivara is an ultra-fast, single-file embedded RAG engine in pure safe Rust —
-> BM25 + HNSW + a knowledge graph + governance, all inside one portable `.kiv` file.
+> Kivara is a fast, single-file embedded RAG engine in safe Rust. BM25, HNSW,
+> a knowledge graph and governance all live in one portable `.kiv` file.
 
 **Elevator pitch (30 seconds)**
 
@@ -19,31 +19,30 @@ Most RAG applications glue together a vector database, a keyword index, a
 graph store and a policy layer, then deploy and operate all of them. Kivara
 puts the whole stack in one SQLite file. You run `kivara add knowledge.kiv
 ./docs` and get hybrid search, exact page/line citations, encryption and
-Ed25519 tamper detection — with no server, no config and no cloud requirement.
-It is `forbid(unsafe_code)` Rust, so it is memory-safe by construction, and the
-same file works from the CLI, a REST API, an MCP agent, Python, Node.js and
-WASM.
+Ed25519 tamper detection, with no server, config or cloud requirement.
+Engine crates use `forbid(unsafe_code)`. The same file works from the CLI, a
+REST API, an MCP agent, Python, Node.js and WASM.
 
 **Three messages, in priority order**
 
 1. **One file.** Portable, copyable, versionable, shippable. Zero config.
-2. **Real retrieval quality.** BM25 + HNSW + multi-hop graph, RRF-fused, MMR,
-   exact citations — not just "vector similarity".
-3. **Sovereign & safe.** Offline-first, encrypted, signed, policy-carrying,
-   `forbid(unsafe_code)`.
+2. **Real retrieval quality.** BM25, HNSW and a multi-hop graph, RRF-fused,
+   with MMR and exact citations, not just vector similarity.
+3. **Local control.** Offline-first, encrypted, signed, policy-carrying Rust
+   with `forbid(unsafe_code)` in the engine crates.
 
-**What we deliberately do NOT claim**
+**What we do not claim**
 
-- "Faster than every vector database" — we publish measured, reproducible
+- "Faster than every vector database." We publish measured, reproducible
   numbers for a defined corpus and hardware, nothing more.
-- "Production-ready for distributed clusters" — Kivara is embedded and
-  single-writer; federation is read-only linking, not sharding.
-- "100% recall" — quantization trades a small, measurable amount of recall for
-  large storage savings; the Anchor Matrix suite validates composition, not
-  perfect recall.
-- "Local CLIP/Whisper vision or transcription" — v0.1.x media assets are
+- "Production-ready for distributed clusters." Kivara is embedded and
+  single-writer. Federation links bundles read-only; it is not sharding.
+- "100% recall." Quantization trades a small, measurable amount of recall for
+  storage savings. The Anchor Matrix suite checks composition, not perfect
+  recall.
+- "Local CLIP or Whisper vision/transcription." v0.1.x media assets are
   compressed blobs with header probes and caption/hashing retrieval. Neural
-  vision/audio encoders are planned for v0.2.0; do not imply they ship today.
+  vision and audio encoders are planned for v0.2.0, so do not imply they ship.
 
 ---
 
@@ -59,14 +58,14 @@ WASM.
 | `docs/cli-reference.md`, `docs/guides.md` | Deep reference | CLI, APIs, providers, federation, security |
 | `.github/launch-notes.md` | This file | Messaging, posts, checklist |
 | `install.sh` / `install.ps1` | One-line installers | SHA-256 verified, idempotent PATH |
-| `.github/workflows/release.yml` | Release artifacts | 5 targets + `SHA256SUMS.txt` |
+| `.github/workflows/release.yml` | Release artifacts | 5 CLI archives, 9 Python wheels + `SHA256SUMS.txt` |
 | `demo/generate_demo.py` | Offline demo corpus + command scripts | stdlib only, deterministic |
 | `demo/record_demo.ps1` | Terminal recording | Produces `demo.cast`, `transcript.txt`, optional GIF |
 | `SECURITY.md`, `CONTRIBUTING.md` | Trust & contribution docs | Link from the landing page footer |
 
 The one-line installers, landing page and README are pinned to
-`kivara-rs/kivara`. Tag a release `v0.1.5`; the workflow publishes the five
-archives and `SHA256SUMS.txt` that the installers expect.
+`kivara-rs/kivara`. Tag a release `v0.1.6`; the workflow publishes the five
+CLI archives, nine Python wheels and `SHA256SUMS.txt`.
 
 For an OG image, render `assets/hero-banner.svg` to PNG at 1200×630 with
 `rsvg-convert`, Inkscape or a headless browser, and add to the landing page:
@@ -99,8 +98,8 @@ python demo/generate_demo.py --clean
 ```
 
 - [x] Pin every install command to `kivara-rs/kivara`.
-- [ ] Tag `v0.1.5`; confirm the release contains all 5 archives +
-      `SHA256SUMS.txt`.
+- [ ] Tag `v0.1.6`; confirm the release contains 5 CLI archives, 9 Python
+      wheels and `SHA256SUMS.txt`.
 - [ ] Verify one installer end-to-end on a clean machine/container.
 - [ ] Render the OG image; preview `website/index.html` locally.
 - [ ] Confirm README links resolve (`assets/`, `docs/`, `SECURITY.md`, `CONTRIBUTING.md`).
@@ -119,14 +118,14 @@ Run `python demo/generate_demo.py --run`, or step through manually:
 | Time | Action | Line to say |
 |---|---|---|
 | 0:00 | `kivara init demo.kiv --quantize int8` | "One command, one file. No server, no config." |
-| 0:20 | `kivara add demo.kiv demo-corpus --recursive --embedder hashing` | "Six documents, including an Amharic one and a page break — all indexed into the same file." |
+| 0:20 | `kivara add demo.kiv demo-corpus --recursive --embedder hashing` | "Six documents, including an Amharic one and a page break, all indexed into the same file." |
 | 0:50 | `kivara stats demo.kiv` | "21 chunks, 21 vectors, 21 entities, schema v8, 319 KB." |
 | 1:10 | `kivara query demo.kiv "How does the retry budget work?" --top-k 5 --no-rerank` | "Hybrid BM25 plus HNSW, fused with RRF. Every hit has an exact citation and a trust marker." |
-| 1:45 | `kivara query demo.kiv "privacy" --no-vector --top-k 3 --no-rerank` | "Note the p. 2 citation — the source has a form feed, and Kivara kept the page number." |
+| 1:45 | `kivara query demo.kiv "privacy" --no-vector --top-k 3 --no-rerank` | "Note the p. 2 citation. The source has a form feed, and Kivara kept the page number." |
 | 2:10 | `kivara query demo.kiv "የአማርኛ ፍለጋ" --no-vector --top-k 3 --no-rerank` | "Ethiopic FTS5 works out of the box." |
 | 2:35 | `keygen` → `sign` → `verify` | "The manifest is Ed25519-signed over a BLAKE3 digest of every chunk. Edit one chunk and verification fails." |
 | 3:20 | `seal` → `unseal` | "Argon2id plus ChaCha20-Poly1305. Wrong password is rejected by authentication." |
-| 4:00 | `kivara serve demo.kiv --port 8080 --token demo-token` + `curl /v1/query` | "Any client — Flutter, Go, Java, a browser — gets the same engine over a token-authenticated REST API." |
+| 4:00 | `kivara serve demo.kiv --port 8080 --token demo-token` + `curl /v1/query` | "Any client, whether Flutter, Go, Java or a browser, gets the same engine over a token-authenticated REST API." |
 | 4:30 | `kivara chat demo.kiv` / `kivara ui demo.kiv --open` | "Or just talk to it, or open the Studio." |
 
 Recording: `demo/record_demo.ps1` writes `demo/demo.cast` (asciinema v2) and
@@ -137,7 +136,7 @@ render `demo/demo.gif`, then attach it to the release notes and README.
 
 ## 5. Release notes (draft)
 
-**Kivara v0.1.5 — the entire RAG stack in one file**
+**Kivara v0.1.6: the entire RAG stack in one file**
 
 Kivara is a zero-config, embedded RAG engine in pure safe Rust. One portable
 `.kiv` SQLite bundle holds your text, FTS5 index, HNSW vector graph, entity
@@ -145,28 +144,28 @@ graph, snapshots, policy and attestation.
 
 Highlights:
 
-- **Hybrid retrieval** — BM25 + HNSW + multi-hop entity graph, RRF-fused, with
-  MMR diversity and exact page/line citations.
-- **Developer ergonomics** — `kivara serve` (token-authenticated REST),
-  `kivara chat` (interactive REPL with follow-ups), `kivara ui --open`, MCP
-  stdio server, and one-line SHA-256-verified installers for Linux, macOS and
-  Windows.
-- **Sovereign security** — Argon2id + ChaCha20-Poly1305 sealed bundles,
-  Ed25519 attestation with chunk-level BLAKE3 digests, traveling
-  `BundlePolicy`, prompt-injection sanitization and trust markers.
-- **Portable & efficient** — 8 embedding providers, `hf-mirror` support,
-  `int8` (−74.2%) and 1-bit binary (−96.5%) quantization, bounded-RAM paged
-  vector cache, JSONL/CSV/ChromaDB import bridges.
-- **Composable** — linked bundles without merging, time-travel queries,
-  versioned retrieval recipes, energy-aware power modes, pure-Rust LAN P2P mesh.
-- **Assurance** — `forbid(unsafe_code)`, zero `unwrap`/`expect` in library
-  code, 424 tests, clean Clippy/fmt/WASM gates, an Anchor Matrix suite proving
-  all features compose without SQLite contention, and a concurrency stress
-  suite covering WAL readers/writer, citation/HNSW sync and malformed files.
-- **Measured tradeoffs** — `kivara bench --quantize` publishes Recall@10,
-  MRR@10, p50/p99 and byte savings against exact f32 ground truth: int8 0.9880
-  recall at −74.2% bytes; binary 1-bit 0.0040 recall at −96.5% bytes on the
-  sparse hashing corpus.
+- **Hybrid retrieval**: BM25, HNSW and a multi-hop entity graph, RRF-fused,
+  with MMR diversity and exact page/line citations.
+- **Developer ergonomics**: `kivara serve` (token-authenticated REST),
+  `kivara chat` (interactive REPL with follow-ups), `kivara ui --open`, an MCP
+  stdio server, prebuilt Python wheels and SHA-256-verified CLI installers for
+  Linux, macOS and Windows.
+- **Local security**: Argon2id + ChaCha20-Poly1305 sealed bundles, Ed25519
+  attestation with chunk-level BLAKE3 digests, traveling `BundlePolicy`,
+  prompt-injection sanitization and trust markers.
+- **Portable and efficient**: eight embedding providers, `hf-mirror` support,
+  `int8` (−74.2%) and 1-bit binary (−96.5%) quantization, a bounded-RAM paged
+  vector cache and JSONL/CSV/ChromaDB import bridges.
+- **Composable**: linked bundles without merging, time-travel queries,
+  versioned retrieval recipes, energy-aware power modes and a pure-Rust LAN mesh.
+- **Assurance**: `forbid(unsafe_code)`, no `unwrap` or `expect` in library code,
+  424 tests, clean Clippy/fmt/WASM gates, an Anchor Matrix suite that checks
+  feature composition under SQLite contention, and a concurrency stress suite
+  covering WAL readers/writer, citation/HNSW sync and malformed files.
+- **Measured tradeoffs**: `kivara bench --quantize` publishes Recall@10,
+  MRR@10, p50/p99 and byte savings against exact f32 ground truth. int8 keeps
+  0.9880 recall at −74.2% bytes; binary 1-bit keeps 0.0040 recall at −96.5%
+  bytes on the sparse hashing corpus.
 
 Dual-licensed MIT OR Apache-2.0.
 
@@ -176,7 +175,7 @@ Dual-licensed MIT OR Apache-2.0.
 
 **X / Twitter (thread, 5 posts)**
 
-1. > We shipped Kivara v0.1.5: the entire RAG stack in one portable `.kiv` file.
+1. > We shipped Kivara v0.1.6: the entire RAG stack in one portable `.kiv` file.
    > BM25 + HNSW + knowledge graph + governance, in pure safe Rust. No server,
    > no config, no cloud required. 🧵
 
@@ -197,7 +196,7 @@ Dual-licensed MIT OR Apache-2.0.
 
 **LinkedIn / longer form**
 
-> Today we're releasing Kivara v0.1.5 — an embedded RAG engine that fits in one
+> Today we're releasing Kivara v0.1.6, an embedded RAG engine that fits in one
 > file.
 >
 > The problem we kept hitting: a RAG feature needs a vector DB, a keyword
@@ -244,8 +243,8 @@ Dual-licensed MIT OR Apache-2.0.
 **Short blurb (README badge / package managers)**
 
 > Ultra-fast, single-file embedded RAG engine in pure safe Rust. Hybrid BM25 +
-> HNSW + knowledge graph with exact citations, encryption and Ed25519 signing —
-> zero config, offline-first.
+> HNSW and a knowledge graph with exact citations, encryption and Ed25519
+> signing. Zero config, offline-first.
 
 ---
 
@@ -255,7 +254,7 @@ Dual-licensed MIT OR Apache-2.0.
 |---|---|
 | "Isn't this just SQLite + FTS5?" | FTS5 supplies lexical search. Kivara adds a hand-written HNSW graph, RRF fusion, multi-hop entity traversal, MMR, quantization, snapshots, signed manifests, policies, a vault and five client surfaces. |
 | "Why not usearch / hnswlib / Qdrant?" | Those are excellent. Kivara optimizes for a different point: one portable file, zero deployment, `forbid(unsafe_code)`, and governance that travels with the data. Federation links bundles read-only; it is not a distributed cluster. |
-| "Does 1-bit quantization hurt recall?" | Yes — and we publish the number. On the fixed-seed benchmark corpus, `int8` keeps **0.9880 Recall@10 / 1.0000 MRR@10** at −74.2% bytes, while `binary 1-bit` keeps only **0.0040 / 0.0133** at −96.5% bytes. Sign packing needs dense learned embeddings; on sparse hashing vectors it is near-random. `int8` is the low-risk default; `f32` is the baseline. |
+| "Does 1-bit quantization hurt recall?" | Yes, and we publish the number. On the fixed-seed benchmark corpus, `int8` keeps **0.9880 Recall@10 / 1.0000 MRR@10** at −74.2% bytes, while `binary 1-bit` keeps only **0.0040 / 0.0133** at −96.5% bytes. Sign packing needs dense learned embeddings; on sparse hashing vectors it is near-random. `int8` is the low-risk default; `f32` is the baseline. |
 | "Does Kivara run local CLIP or Whisper?" | Not in v0.1.x. Media assets are compressed blobs with header probes, synthetic hash-pattern thumbnails and caption/hashing retrieval. Neural vision/audio encoders are planned for v0.2.0. |
 | "Do I need an API key?" | No. `onnx` runs locally, `hashing` is deterministic and fully offline, and `ask`/`/v1/ask` fall back to an offline extractive answer when no LLM is reachable. Remote providers are opt-in. |
 | "Is it really memory-safe?" | Engine crates carry `#![forbid(unsafe_code)]` and avoid `unwrap`/`expect` in non-test code. `kivara-node` allows unsafe only because the `napi` macro expands to N-API calls. |
@@ -266,8 +265,8 @@ Dual-licensed MIT OR Apache-2.0.
 
 ## 8. Distribution checklist
 
-- [ ] GitHub Release `v0.1.5` with notes (§5), 5 archives + `SHA256SUMS.txt`.
-- [ ] Landing page deployed (`website/index.html` is static — any host works).
+- [ ] GitHub Release `v0.1.6` with notes (§5), 5 archives + `SHA256SUMS.txt`.
+- [ ] Landing page deployed (`website/index.html` is static, so any host works).
 - [ ] README updated with the real repo URL and OG image.
 - [ ] `crates.io`: publish `kivara-core`, `kivara-embed`, `kivara-cli`.
 - [ ] PyPI: `maturin publish` from `crates/kivara-py`.

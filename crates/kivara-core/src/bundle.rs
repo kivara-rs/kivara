@@ -744,7 +744,7 @@ impl Storage {
     /// Returns all **public** chunks with their decoded dense vectors.
     ///
     /// Chunks whose column or metadata visibility tag is `private` are
-    /// excluded entirely — no text, path or vector ever leaves the bundle.
+    /// excluded entirely. No text, path or vector leaves the bundle.
     ///
     /// # Errors
     /// Fails on SQLite/JSON errors.
@@ -849,8 +849,8 @@ pub fn diff_bundle_files(from: &Path, to: &Path) -> Result<BundleDiff> {
 ///
 /// The source is first opened (which applies the additive v5 migration and
 /// checkpoints its WAL), then `VACUUM INTO` writes a compact, consistent
-/// copy at the target path. The legacy file is deliberately kept as a
-/// backup. Neither the source nor the target is ever silently overwritten.
+/// copy at the target path. The legacy file stays in place as a backup.
+/// Neither source nor target is silently overwritten.
 ///
 /// # Errors
 /// Fails on I/O or SQLite errors, a missing source, or an existing target.

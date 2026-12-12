@@ -1,6 +1,6 @@
 # CLI reference
 
-Every command in `kivara` v0.1.5. Start with the [README](../README.md) for installation, the 30-second quickstart and benchmarks.
+Every command in `kivara` v0.1.6. Start with the [README](../README.md) for installation, the 30-second quickstart and benchmarks.
 
 `kivara --help` groups commands into Core, Servers & Interactive, Snapshots & Evaluation, Security & Governance, Multilingual & Memory, and Import, Media & Diagnostics. Global flag: `--password` (or `KIVARA_PASSWORD`) opens sealed bundles.
 
@@ -53,8 +53,8 @@ Built on `tiny_http` with a per-client token bucket, active-connection cap, boun
 
 | Method | Path | Auth | Body |
 |---|---|---|---|
-| `GET` | `/v1/health` | public | — |
-| `GET` | `/v1/stats` | bearer | — |
+| `GET` | `/v1/health` | public | none |
+| `GET` | `/v1/stats` | bearer | none |
 | `POST` | `/v1/ingest` | bearer | `{"text":"...","name":"doc.md","collection":"docs"}` or `{"path":"./docs","recursive":true}` |
 | `POST` | `/v1/query` | bearer | `{"query":"...","top_k":5,"collection":"docs","mmr_lambda":0.35}` |
 | `POST` | `/v1/ask` | bearer | `{"question":"...","endpoint":"http://localhost:11434/v1","model":"llama3.2"}` |
@@ -132,7 +132,7 @@ kivara import --db knowledge.kiv export.csv --format csv \
 kivara import --db knowledge.kiv ./chroma-export --format chroma
 ```
 
-The ChromaDB reader is pure `rusqlite` — no Python required. JSONL accepts `{"text": ..., "metadata": ...}` per line. Every import is transactional. Legacy `.kivra` bundles open transparently; `kivara migrate` renames them to `.kiv` and keeps a backup.
+The ChromaDB reader uses `rusqlite` directly, so no Python is required. JSONL accepts `{"text": ..., "metadata": ...}` per line. Every import is transactional. Legacy `.kivra` bundles open transparently; `kivara migrate` renames them to `.kiv` and keeps a backup.
 
 ## Collections, filters and languages
 

@@ -2,8 +2,8 @@
 //!
 //! Translates plain-English rules such as `"finance docs from 2026"` into a
 //! typed [`MetadataFilter`] AST, so the Studio UI can offer a friendly filter
-//! box without ever building SQL or evaluating untrusted expressions. The
-//! vocabulary is deliberately small, deterministic and offline — no LLM call.
+//! box without building SQL or evaluating untrusted expressions. Its vocabulary
+//! is small, deterministic and offline; no LLM call is involved.
 
 use serde::{Deserialize, Serialize};
 use thiserror::Error;

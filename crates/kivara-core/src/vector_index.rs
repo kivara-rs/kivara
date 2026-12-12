@@ -1,9 +1,8 @@
 //! Pure-Rust HNSW (Hierarchical Navigable Small World) vector index.
 //!
-//! A compact, dependency-free HNSW implementation chosen deliberately over
-//! C++-FFI crates so that `forbid(unsafe_code)` holds crate-wide and the
-//! serialized graph is a plain byte blob we fully control — persisted directly
-//! inside the `.kiv` SQLite file.
+//! A compact, dependency-free HNSW implementation chosen over C++-FFI crates
+//! so `forbid(unsafe_code)` holds crate-wide. The serialized graph is a plain
+//! byte blob we control, stored directly inside the `.kiv` SQLite file.
 //!
 //! Properties:
 //! - cosine distance on L2-normalized copies of the supplied vectors;
@@ -76,7 +75,7 @@ impl PartialOrd for Dist {
     }
 }
 
-/// xorshift64* — tiny deterministic PRNG, no external dependencies.
+/// xorshift64*: tiny deterministic PRNG with no external dependencies.
 #[derive(Debug)]
 struct Rng(u64);
 

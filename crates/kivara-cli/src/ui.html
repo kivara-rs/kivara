@@ -131,13 +131,13 @@
   <section>
     <h2>Hybrid search playground</h2>
     <div class="search">
-      <input type="text" id="q" placeholder="Ask the index… (BM25 + HNSW vectors + knowledge graph, RRF-fused)" autofocus>
+      <input type="text" id="q" placeholder="Search documents (BM25 + HNSW + graph)" autofocus>
       <select id="topk"><option>5</option><option selected>8</option><option>15</option><option>25</option></select>
       <button onclick="runSearch()">Search</button>
       <button class="ghost" onclick="exportTrace()">Export RAG trace</button>
     </div>
     <div class="search" style="margin-top:8px">
-      <input type="text" id="nlq" placeholder="Filter results (e.g., kind = markdown, path contains docs)">
+      <input type="text" id="nlq" placeholder="Metadata filter, e.g. kind = markdown">
       <button class="ghost" onclick="buildFilter()">Build filter</button>
       <button class="ghost" onclick="clearFilter()">Clear</button>
     </div>
@@ -151,7 +151,7 @@
   </section>
 
   <section>
-    <h2>Local retrieval observability <span class="muted" style="text-transform:none;letter-spacing:0">(zero external telemetry)</span></h2>
+    <h2>Retrieval stats <span class="muted" style="text-transform:none;letter-spacing:0">(stored locally, nothing uploaded)</span></h2>
     <div class="panel" id="observability"><div class="muted">Loading…</div></div>
   </section>
 
@@ -161,7 +161,7 @@
       <div class="panel" id="documents"><div class="muted">Loading…</div></div>
     </div>
     <div>
-      <h2>Top knowledge-graph entities</h2>
+      <h2>Top entities</h2>
       <div class="panel">
         <div id="graph"><div class="muted">Loading graph…</div></div>
         <div id="entities"><div class="muted">Loading…</div></div>
@@ -171,7 +171,7 @@
 
   <section class="grid2">
     <div>
-      <h2>Bundle self-evaluation</h2>
+      <h2>Self-evaluation</h2>
       <div class="panel" id="eval"><div class="muted">Loading…</div></div>
     </div>
     <div>
@@ -206,7 +206,7 @@
       <div class="panel" id="language"><div class="muted">Loading…</div></div>
     </div>
     <div>
-      <h2>Agent episodic memory</h2>
+      <h2>Agent memory</h2>
       <div class="panel">
         <div class="search" style="margin-bottom:8px">
           <input type="text" id="episodeQ" placeholder="Recall episodes…">
@@ -218,11 +218,11 @@
   </section>
 
   <section>
-    <h2>Adaptive index pruning <span class="muted" style="text-transform:none;letter-spacing:0">(dry-run then explicit approval)</span></h2>
+    <h2>Index pruning <span class="muted" style="text-transform:none;letter-spacing:0">(preview before delete)</span></h2>
     <div class="panel" id="pruning"><div class="muted">Loading…</div></div>
   </section>
   <div class="note">Kivara Studio · data stays in your local <code>.kiv</code> bundle ·
-    legacy <code>.kivra</code> files open transparently · private chunks are never exported.</div>
+    legacy <code>.kivra</code> files open directly · private chunks are never exported.</div>
 </main>
 <script>
 let lane = 'hybrid';
@@ -253,7 +253,7 @@ async function loadStats() {
     const cards = [
       ['documents', s.documents], ['chunks', s.chunks], ['vectors', s.embeddings],
       ['entities', s.entities], ['total chars', s.total_chars],
-      ['file', s.file_bytes != null ? fixed(s.file_bytes / 1024, 1) + ' KB' : '—'],
+      ['file', s.file_bytes != null ? fixed(s.file_bytes / 1024, 1) + ' KB' : 'n/a'],
     ];
     document.getElementById('stats').innerHTML = cards.map(([l, n]) =>
       `<div class="card"><div class="n">${esc(n)}</div><div class="l">${esc(l)}</div></div>`).join('');
@@ -268,7 +268,7 @@ async function buildFilter() {
   try {
     const parsed = await api(`/api/nlfilter?q=${encodeURIComponent(rule)}`);
     activeFilter = parsed.filter;
-    box.innerHTML = '<span>Translated:</span>' + (parsed.rules || []).map(r => `<span>${esc(r)}</span>`).join('');
+    box.innerHTML = '<span>Filter:</span>' + (parsed.rules || []).map(r => `<span>${esc(r)}</span>`).join('');
   } catch (e) {
     activeFilter = null;
     box.innerHTML = `<span class="error">${esc(e.message)}</span>`;
@@ -348,7 +348,7 @@ async function vote(button, payload) {
       b.textContent = active ? 'Annotated ✓' : (b.dataset.verdict === 'good' ? 'Good' : 'Bad');
     });
     loadAnnotations(); loadObservability();
-  } catch (e) { button.textContent = 'failed: ' + e.message; }
+  } catch (e) { button.textContent = 'Save failed: ' + e.message; }
 }
 
 async function runSearch() {
@@ -383,18 +383,41 @@ function paint() {
   document.getElementById('results').innerHTML = renderHits(hits);
 }
 
+function traceProvenance(hit) {
+  const stored = String(hit.provenance ?? '').trim();
+  if (stored) return stored;
+  const document = String(hit.document ?? '').trim();
+  if (document) return document;
+  const citation = String(hit.citation ?? '').trim();
+  if (citation) return citation;
+  return 'local bundle';
+}
+
+function normalizeTrace(trace) {
+  if (!trace || typeof trace !== 'object' || !Array.isArray(trace.steps)) return trace;
+  for (const step of trace.steps) {
+    for (const key of ['top', 'results']) {
+      if (!Array.isArray(step[key])) continue;
+      for (const hit of step[key]) {
+        if (hit && typeof hit === 'object') hit.provenance = traceProvenance(hit);
+      }
+    }
+  }
+  return trace;
+}
+
 async function exportTrace() {
   const q = currentQuery || document.getElementById('q').value.trim();
   if (!q) { alert('Run a query first, then export its trace.'); return; }
   try {
-    const trace = await api(`/api/trace?q=${encodeURIComponent(q)}`);
+    const trace = normalizeTrace(await api(`/api/trace?q=${encodeURIComponent(q)}`));
     const blob = new Blob([JSON.stringify(trace, null, 2)], { type: 'application/json' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
     a.download = `kivara-trace-${Date.now()}.json`;
     a.click();
     URL.revokeObjectURL(a.href);
-  } catch (e) { alert('Trace export failed: ' + e.message); }
+  } catch (e) { alert('Could not export the trace: ' + e.message); }
 }
 
 async function loadObservability() {
@@ -420,7 +443,7 @@ async function loadEval() {
   const box = document.getElementById('eval');
   try {
     const r = await api('/api/eval');
-    if (!r.cases) { box.innerHTML = '<div class="muted">No eval cases stored — use <code>kivara eval-add</code>.</div>'; return; }
+    if (!r.cases) { box.innerHTML = '<div class="muted">No eval cases yet. Add one with <code>kivara eval-add</code>.</div>'; return; }
     const rows = [
       ['cases', r.cases], ['Hit@' + r.k, fixed(Number(r.hit_at_k ?? 0) * 100, 1) + '%'],
       ['MRR', fixed(r.mrr, 4)], ['avg latency', fixed(r.avg_latency_ms, 2) + ' ms'],
@@ -442,7 +465,7 @@ async function loadAnnotations() {
         window.__voteState[voteKey(a.query, a.document_path, a.chunk_id)] = a.verdict;
       }
     });
-    if (!list.length) { box.innerHTML = '<div class="muted">No annotations yet — vote on a result above.</div>'; return; }
+    if (!list.length) { box.innerHTML = '<div class="muted">No annotations yet. Vote on a result above.</div>'; return; }
     box.innerHTML = list.slice(0, 12).map(a => `
       <div class="metric"><span>${esc(a.query)} <span class="muted">${esc(a.document_path)}</span></span>
       <span class="v" style="color:${a.verdict === 'good' ? 'var(--accent)' : 'var(--bad)'}">${esc(a.verdict)}</span></div>`).join('');
@@ -464,7 +487,7 @@ async function loadDocuments() {
   const box = document.getElementById('documents');
   try {
     const docs = await api('/api/documents');
-    if (docs.length === 0) { box.innerHTML = '<div class="muted">Index is empty — run <code>kivara add</code>.</div>'; return; }
+    if (docs.length === 0) { box.innerHTML = '<div class="muted">Index is empty. Run <code>kivara add</code>.</div>'; return; }
     box.innerHTML = docs.map(d => `
       <div class="row" data-path="${esc(d.path)}" onclick="inspectFromRow(this)">
         <span class="name">${esc(d.path)}</span>
@@ -527,7 +550,7 @@ function renderGraph(graph) {
     const b = positions.get(edge.target);
     const weight = Math.max(1, Number(edge.weight) || 1);
     const opacity = Math.min(0.75, 0.18 + weight * 0.09).toFixed(2);
-    return `<line class="edge" x1="${a.x.toFixed(1)}" y1="${a.y.toFixed(1)}" x2="${b.x.toFixed(1)}" y2="${b.y.toFixed(1)}" stroke-width="${Math.min(3, 1 + weight * 0.25).toFixed(1)}" stroke-opacity="${opacity}"><title>${esc(labels.get(edge.source) || edge.source)} — ${esc(labels.get(edge.target) || edge.target)} · ${weight} shared chunks</title></line>`;
+    return `<line class="edge" x1="${a.x.toFixed(1)}" y1="${a.y.toFixed(1)}" x2="${b.x.toFixed(1)}" y2="${b.y.toFixed(1)}" stroke-width="${Math.min(3, 1 + weight * 0.25).toFixed(1)}" stroke-opacity="${opacity}"><title>${esc(labels.get(edge.source) || edge.source)} and ${esc(labels.get(edge.target) || edge.target)} · ${weight} shared chunks</title></line>`;
   }).join('');
   const circles = nodes.map(node => {
     const p = positions.get(node.key);
@@ -545,7 +568,7 @@ function renderGraph(graph) {
       </g>`;
   }).join('');
   const hint = edges.length === 0
-    ? '<div class="note">No co-occurrence links in these entities yet — click a node to search it.</div>'
+    ? '<div class="note">No co-occurrence links between these entities yet. Click a node to search it.</div>'
     : '<div class="note">Click a node to search its entity · line weight = shared chunks.</div>';
   return `<svg class="graph" viewBox="0 0 ${W} ${H}" role="group" aria-label="Knowledge graph of top entities">${lines}${circles}</svg>${hint}`;
 }
@@ -581,7 +604,7 @@ function mediaCard(item) {
   return `<div class="media-card">${thumb}${player}
     <div class="title"><span class="badge ${esc(type)}">${esc(type)}</span>${esc(item.path)}</div>
     <div class="meta">${esc(m.mime || '')} · ${esc(m.byte_size || 0)} bytes${m.duration_ms ? ' · ' + esc(m.duration_ms) + ' ms' : ''}${m.width ? ' · ' + esc(m.width) + '×' + esc(m.height) : ''}</div>
-    <div class="meta">${esc(m.caption || '(no caption)')} · ${item.has_vector ? 'vector ready' : 'no vector'} · score ${esc(item.score ?? '—')}</div>
+    <div class="meta">${esc(m.caption || '(no caption)')} · ${item.has_vector ? 'vector ready' : 'no vector'} · score ${esc(item.score ?? 'n/a')}</div>
   </div>`;
 }
 
@@ -656,7 +679,7 @@ async function loadPruning() {
     box.innerHTML = `<div class="metric"><span>low-value chunks</span><span class="v">${esc(preview.total)}</span></div>
       <div class="metric"><span>previewed candidates</span><span class="v">${esc(preview.candidates.length)}</span></div>
       <div class="metric"><span>estimated reclaim</span><span class="v">${esc(preview.estimated_reclaimed_bytes)} bytes</span></div>
-      <p class="note">Nothing is deleted until the approval token below is explicitly confirmed.</p>
+      <p class="note">Nothing is deleted until you confirm the token below.</p>
       <code>${esc(preview.approval_token)}</code>
       <p><button class="danger" id="pruneApplyBtn">Confirm pruning</button></p>
       <div id="pruneResult" class="note"></div>`;

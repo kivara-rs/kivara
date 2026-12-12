@@ -1,15 +1,15 @@
 //! `int8` scalar quantization for stored embeddings.
 //!
 //! Per-vector affine quantization (`v ≈ offset + scale · q`, `q ∈ [-127, 127]`)
-//! shrinks vector blobs from `4·dim` bytes to `dim + 8` bytes — a ~75%
-//! reduction for typical 256–768 dimension models — while preserving
-//! retrieval quality. On the deterministic benchmark corpus the measured
-//! Recall@10 is 0.988 versus exact f32 (MRR@10 1.000).
+//! shrinks vector blobs from `4·dim` bytes to `dim + 8` bytes, around a 75%
+//! reduction for typical 256–768 dimension models, while preserving retrieval
+//! quality. On the deterministic benchmark corpus the measured Recall@10 is
+//! 0.988 versus exact f32 (MRR@10 1.000).
 //!
 //! 1-bit sign packing saves ~96.5% bytes, but its ranking quality depends on
 //! dense, zero-centred learned embeddings. On sparse hashing vectors the
 //! measured Recall@10 is only 0.004, so binary mode is intended for dense
-//! ONNX/remote encoders or edge experiments — not as a free default.
+//! ONNX/remote encoders or edge experiments, not as a default.
 //!
 //! Blob layout (`quantization = 'i8'`):
 //! `[offset f32 LE][scale f32 LE][int8 × dim]`.

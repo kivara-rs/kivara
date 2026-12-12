@@ -4,8 +4,8 @@
 //! [`kivara_core::memory::MemoryBundle`]. It exposes byte-buffer `.kiv`
 //! creation, structure-aware chunking, hybrid BM25 + dense vector search,
 //! configurable distance metrics, metadata filtering (including a natural
-//! language filter builder) and static HTML preview generation — all without
-//! SQLite, the file system or any network access.
+//! language filter builder) and static HTML preview generation, all without
+//! SQLite, the file system or network access.
 //!
 //! All browser-facing results are JSON strings so the API stays small and
 //! language-agnostic; errors are returned as `Err(String)` with a typed

@@ -2,11 +2,11 @@
 //!
 //! Images (`.png`, `.jpg`, `.webp`), audio (`.wav`, `.mp3`, `.ogg`) and video
 //! (`.mp4`, `.mkv`) live inside the single `.kiv` bundle next to text chunks.
-//! This module is deliberately **metadata-only**: it never decodes pixels or
-//! audio samples. Instead it validates container magic bytes, reads dimensions
-//! and durations from headers, and enforces strict resource bounds before any
-//! payload is accepted. That keeps the engine pure-Rust, `unsafe`-free and
-//! resistant to decompression/pixel bombs.
+//! This module is **metadata-only**: it never decodes pixels or audio samples.
+//! It validates container magic bytes, reads dimensions and durations from
+//! headers, and enforces strict resource bounds before accepting a payload.
+//! That keeps the engine pure-Rust, free of `unsafe` and resistant to
+//! decompression and pixel bombs.
 //!
 //! Payloads are stored as zlib-compressed blobs with a bounded decompressor,
 //! thumbnails are deterministic 32×32 PNG patterns derived from the content

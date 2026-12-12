@@ -118,11 +118,11 @@ fn ed25519_attestation_detects_tampering() {
 #[test]
 fn traveling_policy_blocks_external_apis_and_exports() {
     let storage = expect_ok(Storage::open_in_memory());
-    add(&storage, "private.md", "sovereign data");
+    add(&storage, "private.md", "restricted material");
     let governance = Governance::new(&storage);
     let policy = BundlePolicy {
         version: 1,
-        bundle_id: "sovereign".into(),
+        bundle_id: "restricted-doc".into(),
         allow_external_apis: false,
         allow_export: false,
         prohibited_topics: vec!["secret project".into()],

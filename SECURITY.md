@@ -7,7 +7,7 @@ production hardening guarantees enforce that boundary, each backed by tests.
 
 ## 1. Symlink & Path-Traversal Guard (`kivara-core/src/loader.rs`)
 
-- `collect_files` walks with **`follow_links(false)`** — symlinked
+- `collect_files` walks with **`follow_links(false)`**, so symlinked
   directories are never traversed.
 - Every accepted file is **canonicalized** and must remain inside the
   canonical ingestion root; a symlink (or junction) pointing outside the
@@ -34,9 +34,9 @@ The HNSW binary format is treated as untrusted input. Before any allocation,
 
 - magic header and format version,
 - dimension `1..=65,536`,
-- **node count ≤ blob capacity** (`blob.len() / minimum-node-bytes`) — a
+- **node count ≤ blob capacity** (`blob.len() / minimum-node-bytes`), so a
   forged `node_count = 0xFFFFFFFF` header cannot trigger a multi-gigabyte
-  allocation,
+  allocation;
 - every neighbor-list length ≤ node count **before** its `Vec` allocation,
 - neighbor ids in range, no self-references, no trailing bytes.
 
@@ -50,7 +50,7 @@ Backed by `decode_rejects_allocation_bomb_headers_safely`,
   entropy) is generated at startup and printed in the tokenized URL:
   `http://127.0.0.1:7878/?token=<token>`.
 - **Host header validation**: only `127.0.0.1`, `localhost` and `[::1]` are
-  accepted — a DNS-rebinding hostname resolving to loopback is rejected with
+  accepted. A DNS-rebinding hostname resolving to loopback is rejected with
   **403**.
 - **All `/api/*` endpoints require the session token** (query parameter or
   `X-Kivara-Token` header): missing → **401**, wrong → **403**. The token also

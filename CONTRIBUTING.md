@@ -28,14 +28,14 @@ set KIVARA_MODEL_DIR=/path/to/bge-small-model
 1. **`#![forbid(unsafe_code)]`** in every engine crate (`kivara-core`,
    `kivara-embed`). The only exceptions are the FFI boundary crates
    (`kivara-py`, `kivara-node`) where the binding macro expansion requires it.
-2. **Zero `.unwrap()` / `.expect()`** in `kivara-core` and `kivara-embed` —
+2. **Zero `.unwrap()` / `.expect()`** in `kivara-core` and `kivara-embed`,
    including test code (use the local `expect_ok` helpers). Use `thiserror`
    for every error surface.
 3. **Every feature ships with tests.** `cargo test` and
    `cargo clippy --all-targets -- -D warnings` must be clean before you open
    a PR.
 4. **Backward-compatible schema migrations.** Schema changes bump
-   `SCHEMA_VERSION` and migrate older files additively — never require a
+   `SCHEMA_VERSION` and migrate older files additively. Never require a
    re-index.
 
 ## Architecture map (where to start)
@@ -63,7 +63,7 @@ tests in `crates/kivara-core/tests/chaos.rs`.
 - One logical change per PR; keep refactors separate from features.
 - Add or update tests for every behavior change.
 - Update `README.md` when user-facing surface changes.
-- CI runs the full matrix (Linux, Windows, macOS) — it must be green.
+- CI runs the full matrix (Linux, Windows, macOS). It must be green.
 
 ## Reporting security issues
 

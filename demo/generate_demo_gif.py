@@ -158,7 +158,7 @@ def terminal_frame(outputs: dict[str, str], font_path: str) -> Image.Image:
     for i, color in enumerate(((255, 95, 86), (255, 189, 46), (39, 201, 63))):
         x = 40 + i * 34
         draw.ellipse((x, 28, x + 18, 46), fill=color)
-    draw.text((WIDTH * scale / 2, 18), "kivara — bash", font=small, fill=DIM, anchor="ma")
+    draw.text((WIDTH * scale / 2, 18), "kivara: bash", font=small, fill=DIM, anchor="ma")
 
     init = lines(outputs["init"])
     add = lines(outputs["add"])

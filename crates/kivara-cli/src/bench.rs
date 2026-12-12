@@ -1,5 +1,5 @@
 //! `kivara bench`: structured performance benchmarks over a deterministic
-//! synthetic corpus — ingestion throughput, embedding, HNSW build,
+//! synthetic corpus: ingestion throughput, embedding, HNSW build,
 //! p50/p95/p99 latency for every retrieval lane, and measured quantization
 //! Recall@10 / MRR@10 retention against exact f32 top-10 results.
 

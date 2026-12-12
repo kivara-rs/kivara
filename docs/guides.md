@@ -1,26 +1,45 @@
 # Guides
 
-Architecture, deployment patterns and deep dives. Commands and flags live in the [CLI reference](cli-reference.md); the short pitch and quickstart are in the [README](../README.md).
+Architecture, deployment patterns and deep dives. Commands and flags live in the [CLI reference](cli-reference.md). The short pitch and quickstart are in the [README](../README.md).
 
 ## Installing the language bindings
 
-CLI binaries ship on [GitHub Releases](https://github.com/kivara-rs/kivara/releases) via `install.sh` / `install.ps1`. Python, Node.js and Rust packages are **not published** to PyPI, npm or crates.io in v0.1.5 — registry-style installs (`pip install kivara`, `npm install kivara`, `cargo add kivara-core`) will 404. Install from the repository instead:
+CLI binaries and Python wheels ship on [GitHub Releases](https://github.com/kivara-rs/kivara/releases). Node.js and Rust packages are not published to npm or crates.io, and the Python package is not on PyPI. Registry-style installs (`pip install kivara`, `npm install kivara`, `cargo add kivara-core`) will 404.
+
+### Python: prebuilt wheel first
+
+Each release publishes one CPython wheel per supported version and platform. No Rust toolchain is needed. Substitute the filename from the table into this command:
 
 ```sh
-# Python (pyo3 + maturin; builds locally, needs a stable Rust toolchain)
-pip install "git+https://github.com/kivara-rs/kivara#subdirectory=crates/kivara-py"
+pip install https://github.com/kivara-rs/kivara/releases/download/v0.1.6/<wheel-filename>
+```
 
-# Rust (adds kivara-core as a git dependency)
+| Python | Linux x86_64 | macOS arm64 | Windows x64 |
+|---|---|---|---|
+| 3.11 | `kivara-0.1.6-cp311-cp311-manylinux_2_38_x86_64.whl` | `kivara-0.1.6-cp311-cp311-macosx_11_0_arm64.whl` | `kivara-0.1.6-cp311-cp311-win_amd64.whl` |
+| 3.12 | `kivara-0.1.6-cp312-cp312-manylinux_2_38_x86_64.whl` | `kivara-0.1.6-cp312-cp312-macosx_11_0_arm64.whl` | `kivara-0.1.6-cp312-cp312-win_amd64.whl` |
+| 3.13 | `kivara-0.1.6-cp313-cp313-manylinux_2_38_x86_64.whl` | `kivara-0.1.6-cp313-cp313-macosx_11_0_arm64.whl` | `kivara-0.1.6-cp313-cp313-win_amd64.whl` |
+
+With `cargo` on `PATH`, you can build the extension from source instead:
+
+```sh
+pip install "git+https://github.com/kivara-rs/kivara#subdirectory=crates/kivara-py"
+```
+
+### Rust and Node.js from source
+
+```sh
+# Rust: add kivara-core as a git dependency
 cargo add --git https://github.com/kivara-rs/kivara kivara-core
 
-# Node.js (napi-rs; builds the native .node addon locally)
+# Node.js: build the native .node addon with napi-rs
 git clone https://github.com/kivara-rs/kivara.git
 cd kivara/crates/kivara-node
 npm install
 npm run build
 ```
 
-`npm run build` emits `kivara-node.<platform>-<arch>-<abi>.node` beside the hand-written `index.js` loader. In another project, `npm install ../kivara/crates/kivara-node` makes `require('kivara')` resolve to that addon.
+`npm run build` writes `kivara-node.<platform>-<arch>-<abi>.node` beside the hand-written `index.js` loader. In another project, `npm install ../kivara/crates/kivara-node` makes `require('kivara')` resolve to that addon.
 
 ## Architecture
 
@@ -70,7 +89,7 @@ Every ingestion is atomic: any failure rolls back the whole operation.
 | `cohere` | `COHERE_API_KEY` |
 | `jina` | `JINA_API_KEY` |
 | `ollama` | `KIVARA_REMOTE_ENDPOINT` (default `http://localhost:11434/v1`) |
-| `hashing` | none — deterministic and fully offline |
+| `hashing` | none; deterministic and fully offline |
 
 `KIVARA_HF_ENDPOINT` / `HF_ENDPOINT` (for example `https://hf-mirror.com`) routes model downloads through a mirror on restricted networks. `kivara cost` estimates tokens and API spend before ingestion.
 
@@ -111,11 +130,11 @@ kivara policy knowledge.kiv --set '{"allow_external_apis":false,"allow_export":f
 kivara sanitize knowledge.kiv
 ```
 
-- **Sealed bundles** — Argon2id KDF + ChaCha20-Poly1305 AEAD with `zeroize` key wiping; a wrong password is rejected by authentication.
-- **Attestation** — the v2 manifest signs a canonical JSON document including a streaming BLAKE3 digest over every chunk's content and provenance. Editing chunk text yields `GovernanceError::AttestationFailed`.
-- **Traveling policies** — `allow_external_apis`, `allow_export`, `prohibited_topics`, `allowed_languages`, fact-check hints and per-agent `read`/`search`/`write`/`export`/`external_api` rules, enforced in `ask`, `mcp`, `query --agent` and the SDKs.
-- **Prompt-injection defense** — `sanitize` scans stored chunks for adversarial instructions and control characters, assigns `trusted_local` / `untrusted_external`, and injects explicit trust markers into prompts and API responses.
-- **Resource guards** — symlink/traversal protection, ingestion limits, strict `KVHX` deserialization bounds, request rate limiting, bounded bodies and connection caps.
+- **Sealed bundles**: Argon2id KDF + ChaCha20-Poly1305 AEAD with `zeroize` key wiping. A wrong password fails authentication.
+- **Attestation**: the v2 manifest signs a canonical JSON document with a streaming BLAKE3 digest of every chunk's content and provenance. Edited chunk text yields `GovernanceError::AttestationFailed`.
+- **Traveling policies**: `allow_external_apis`, `allow_export`, `prohibited_topics`, `allowed_languages`, fact-check hints and per-agent `read`/`search`/`write`/`export`/`external_api` rules, enforced in `ask`, `mcp`, `query --agent` and the SDKs.
+- **Prompt-injection defense**: `sanitize` scans stored chunks for adversarial instructions and control characters, assigns `trusted_local` or `untrusted_external`, and injects trust markers into prompts and API responses.
+- **Resource guards**: symlink and traversal protection, ingestion limits, strict `KVHX` deserialization bounds, request rate limiting, bounded bodies and connection caps.
 
 See [SECURITY.md](../SECURITY.md) for the disclosure policy and threat model.
 

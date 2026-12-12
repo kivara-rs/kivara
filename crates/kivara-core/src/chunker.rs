@@ -6,7 +6,7 @@
 //! strategy per document.
 //!
 //! Guarantees for every produced [`Chunk`]:
-//! - boundaries align to sentence, whitespace or paragraph edges — never
+//! - boundaries align to sentence, whitespace or paragraph edges, never
 //!   mid-word;
 //! - fenced code blocks are atomic (a block is never split across chunks);
 //! - every chunk carries its full heading [`Chunk::hierarchy_path`];
@@ -14,8 +14,8 @@
 //! - `content.chars().count() <= max_chars`, except chunks flagged
 //!   `"oversized": true` in [`Chunk::metadata`] (atomic code blocks or single
 //!   "words" larger than the budget). The heading line prefixed to a section's
-//!   first chunk is also allowed to push that chunk slightly over `max_chars`
-//!   — sizes are soft targets, boundaries are hard guarantees.
+//!   first chunk is also allowed to push that chunk slightly over `max_chars`.
+//!   Sizes are soft targets; boundaries are hard guarantees.
 
 use serde::{Deserialize, Serialize};
 
@@ -777,7 +777,7 @@ impl Chunker for MarkdownChunker {
         for section in parse_markdown(&text) {
             if section.blocks.is_empty() {
                 // Heading-only section (end of document, or two adjacent
-                // headings): keep the heading text — content is never lost.
+                // headings): keep the heading text so content is never lost.
                 if let Some(heading) = &section.heading_line {
                     let char_len = heading.chars().count();
                     chunks.push(Chunk {

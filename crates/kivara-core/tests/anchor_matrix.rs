@@ -1,4 +1,4 @@
-//! Anchor matrix — full stability and cross-feature audit.
+//! Anchor matrix: stability and cross-feature audit.
 //!
 //! A single `.kiv` bundle is driven through every headline subsystem in one
 //! lifecycle: logical collections, metadata `WHERE` predicates, MMR

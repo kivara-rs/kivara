@@ -1,4 +1,4 @@
-//! `kivara chat` — zero-config interactive terminal session over one `.kiv`.
+//! `kivara chat`: zero-config interactive terminal session over one `.kiv`.
 //!
 //! Every turn retrieves hybrid + knowledge-graph context, keeps conversational
 //! follow-up history (short/anaphoric questions inherit the previous topic),
@@ -247,7 +247,7 @@ fn handle_command(command: &str, storage: &Storage, state: &mut ChatState) -> Ve
         },
         ChatCommand::History => {
             if state.history.is_empty() {
-                vec!["No turns yet — ask a question to start.".into()]
+                vec!["No turns yet. Ask a question to start.".into()]
             } else {
                 let mut lines = vec![format!("{} turn(s):", state.history.len())];
                 for (index, turn) in state.history.iter().enumerate() {

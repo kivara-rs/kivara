@@ -1,5 +1,5 @@
 //! Property-based chaos tests: arbitrary and adversarial inputs must never
-//! panic — `Err`/empty/`false` are always acceptable outcomes, crashes are not.
+//! panic. `Err`, empty results and `false` are acceptable outcomes; crashes are not.
 
 use kivara_core::filter::{MetadataFilter, Scalar};
 use kivara_core::vector_index::{HnswIndex, HnswParams};

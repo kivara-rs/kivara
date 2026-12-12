@@ -3,8 +3,8 @@
 //!
 //! The pipeline expands file/directory inputs, loads every supported format,
 //! chunks (code-aware for source files), ingests transactionally, embeds all
-//! missing vectors in batches and persists the HNSW index — all while staying
-//! decoupled from any concrete embedding backend through [`BatchEmbedder`].
+//! missing vectors in batches and persists the HNSW index. [`BatchEmbedder`]
+//! keeps the pipeline decoupled from any concrete embedding backend.
 
 use std::path::{Path, PathBuf};
 

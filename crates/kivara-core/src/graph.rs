@@ -2,12 +2,12 @@
 //!
 //! During ingestion, [`extract_entities`] pulls key entities out of chunk
 //! content with cheap deterministic heuristics:
-//! - **phrases** — runs of capitalized words (dropping leading stopwords) and
-//!   mid-line capitalized words / ALL-CAPS acronyms;
-//! - **symbols** — code identifiers followed by `(` or preceded by a
+//! - **phrases**: runs of capitalized words (dropping leading stopwords) and
+//!   mid-line capitalized words or ALL-CAPS acronyms;
+//! - **symbols**: code identifiers followed by `(` or preceded by a
 //!   declaration keyword (`fn`, `def`, `class`, ...);
-//! - **links** — Markdown `[label](url)` labels;
-//! - **tags** — `#tag` tokens (Markdown headings `# Title` are not tags).
+//! - **links**: Markdown `[label](url)` labels;
+//! - **tags**: `#tag` tokens. Markdown headings such as `# Title` are not tags.
 //!
 //! Entities are stored once (`entities`) and linked to chunks
 //! (`chunk_entities`); chunks sharing an entity boost each other during

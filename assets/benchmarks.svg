@@ -14,7 +14,7 @@
   <rect width="1400" height="1060" fill="url(#grid)"/>
   <rect x="0" y="0" width="1400" height="4" fill="url(#barH)"/>
 
-  <text x="56" y="58" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="30" font-weight="700" fill="#FFFFFF">Measured benchmarks — v0.1.1</text>
+  <text x="56" y="58" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="30" font-weight="700" fill="#FFFFFF">Measured benchmarks</text>
   <text x="56" y="86" font-family="Consolas, Menlo, monospace" font-size="13" fill="#7FA6C9">Windows 11 · x86_64 · release build · deterministic hashing embedder (isolates engine, not model inference) · 2,004-chunk corpus</text>
 
   <!-- ============ LATENCY CHART ============ -->

@@ -14,9 +14,9 @@ pub const DEFAULT_RRF_K: f64 = 60.0;
 ///
 /// Every metric returns a **higher-is-better** score so the rest of the
 /// retrieval pipeline (ranking, RRF fusion, UI) stays metric-agnostic:
-/// - [`Self::Cosine`] — cosine similarity in `[-1, 1]` (the historical default).
-/// - [`Self::DotProduct`] — raw dot product (unnormalized magnitudes matter).
-/// - [`Self::Euclidean`] — negative Euclidean distance (closer ⇒ greater).
+/// - [`Self::Cosine`]: cosine similarity in `[-1, 1]` (the historical default).
+/// - [`Self::DotProduct`]: raw dot product (unnormalized magnitudes matter).
+/// - [`Self::Euclidean`]: negative Euclidean distance (closer ⇒ greater).
 ///
 /// The persisted HNSW graph stores L2-normalized vectors, so its traversal
 /// order is equivalent for all three metrics; exact scores are recomputed
@@ -156,7 +156,7 @@ pub struct SearchHit {
     /// Chunk JSON metadata (kind, language, flags).
     pub metadata: serde_json::Value,
     /// Score; scale depends on [`SearchSource`]
-    /// (lexical: `-bm25`, vector: cosine, hybrid: RRF — all higher-is-better).
+    /// (lexical: `-bm25`, vector: cosine, hybrid: RRF; all higher-is-better).
     pub score: f32,
     /// Which lane produced this hit.
     pub source: SearchSource,

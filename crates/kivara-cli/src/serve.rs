@@ -1,16 +1,16 @@
-//! `kivara serve` — a small, token-authenticated REST API over one `.kiv`.
+//! `kivara serve`: a small, token-authenticated REST API over one `.kiv`.
 //!
-//! The surface is intentionally OpenAI/Qdrant-friendly: every response is
+//! The surface stays familiar to OpenAI and Qdrant clients: every response is
 //! JSON, every `/v1/*` call (except the health probe) requires a bearer
 //! token, CORS preflight works out of the box, and the whole thing runs in
 //! three lines from Flutter, Go, Java, Node or a browser.
 //!
 //! Routes:
-//! - `GET  /v1/health` — liveness probe (public).
-//! - `GET  /v1/stats` — aggregate index statistics.
-//! - `POST /v1/ingest` — inline text or a file/directory path.
-//! - `POST /v1/query` — hybrid retrieval with exact citations.
-//! - `POST /v1/ask` — grounded answer (extractive by default, optional
+//! - `GET  /v1/health`: liveness probe (public).
+//! - `GET  /v1/stats`: aggregate index statistics.
+//! - `POST /v1/ingest`: inline text or a file/directory path.
+//! - `POST /v1/query`: hybrid retrieval with exact citations.
+//! - `POST /v1/ask`: grounded answer (extractive by default, with an optional
 //!   OpenAI-compatible chat endpoint).
 
 use std::io::Read;
@@ -27,8 +27,8 @@ use tiny_http::{Header, Request, Response, Server};
 
 use crate::ui_server::RateLimiter;
 
-/// Maximum accepted POST body (1 MiB) — bounded so a remote client cannot
-/// exhaust memory by streaming an unbounded ingest request.
+/// Maximum accepted POST body (1 MiB). The bound stops a remote client from
+/// exhausting memory with an unbounded ingest request.
 const MAX_BODY_BYTES: usize = 1024 * 1024;
 const JSON: &str = "application/json; charset=utf-8";
 
@@ -218,7 +218,7 @@ fn respond(request: Request, status: u16, content_type: &str, body: String) -> R
     Ok(())
 }
 
-/// Transport-free routing core — directly unit-testable without a socket.
+/// Transport-free routing core, unit-testable without a socket.
 fn route(
     storage: &Storage,
     embedder: &dyn EmbeddingProvider,
@@ -627,7 +627,7 @@ fn extractive_answer(question: &str, hits: &[SearchHit]) -> String {
         ));
     }
     out.push_str(
-        "\n\n(Offline extractive mode — set KIVARA_CHAT_ENDPOINT or pass `endpoint` for LLM synthesis.)",
+        "\n\n(Offline extractive mode. Set KIVARA_CHAT_ENDPOINT or pass `endpoint` for LLM synthesis.)",
     );
     out
 }

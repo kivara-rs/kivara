@@ -1,7 +1,7 @@
 //! Type-safe, composable metadata filters evaluated against chunk JSON
 //! metadata.
 //!
-//! Filters are a small AST — [`MetadataFilter`] — evaluated in Rust (no SQL
+//! Filters are a small AST, [`MetadataFilter`], evaluated in Rust (no SQL
 //! string building, so no injection surface) and applied uniformly across
 //! lexical, vector and hybrid retrieval lanes. A missing key never matches;
 //! `Not` inverts that result, mirroring SQL `NULL` semantics: unknown values

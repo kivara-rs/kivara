@@ -1,4 +1,4 @@
-//! Stress hardening — WAL concurrency, citation/HNSW sync under
+//! Stress hardening: WAL concurrency, citation/HNSW sync under
 //! incremental edits and deletes, and malformed-file resilience.
 //!
 //! Every assertion here is behavioural: no `SQLITE_BUSY`, no deadlock, no
