@@ -2,8 +2,8 @@
 
 Kivara is an embedded, single-file engine: the trust boundary is the
 filesystem. A `.kiv` file may come from anywhere (sync services, downloads,
-agents), and ingestion inputs may come from untrusted users. Phase 5
-enforces five production hardening guarantees, each backed by tests.
+agents), and ingestion inputs may come from untrusted users. Five
+production hardening guarantees enforce that boundary, each backed by tests.
 
 ## 1. Symlink & Path-Traversal Guard (`kivara-core/src/loader.rs`)
 

@@ -78,7 +78,6 @@
   .row .name { font-family: var(--mono); font-size: 12px; color: var(--accent2); word-break: break-all; }
   .row .meta { color: var(--dim); font-size: 11px; white-space: nowrap; }
   .entity .display { font-weight: 600; }
-  .entity .kind { font-size: 10px; color: var(--dim); text-transform: uppercase; margin-left: 6px; }
   .chunk { border: 1px solid var(--line); border-radius: 8px; padding: 10px; margin-top: 8px; background: var(--panel2); }
   .chunk .meta { color: var(--dim); font-size: 11px; font-family: var(--mono); margin-bottom: 4px; }
   .chunk .body { white-space: pre-wrap; font-family: var(--mono); font-size: 12px; }
@@ -134,11 +133,11 @@
     <div class="search">
       <input type="text" id="q" placeholder="Ask the index… (BM25 + HNSW vectors + knowledge graph, RRF-fused)" autofocus>
       <select id="topk"><option>5</option><option selected>8</option><option>15</option><option>25</option></select>
-      <button onclick="doSearch()">Search</button>
+      <button onclick="runSearch()">Search</button>
       <button class="ghost" onclick="exportTrace()">Export RAG trace</button>
     </div>
     <div class="search" style="margin-top:8px">
-      <input type="text" id="nlq" placeholder="Natural-language filter: finance docs from 2026">
+      <input type="text" id="nlq" placeholder="Filter results (e.g., kind = markdown, path contains docs)">
       <button class="ghost" onclick="buildFilter()">Build filter</button>
       <button class="ghost" onclick="clearFilter()">Clear</button>
     </div>
@@ -352,7 +351,7 @@ async function vote(button, payload) {
   } catch (e) { button.textContent = 'failed: ' + e.message; }
 }
 
-async function doSearch() {
+async function runSearch() {
   const q = document.getElementById('q').value.trim();
   const k = document.getElementById('topk').value;
   const out = document.getElementById('results');
@@ -458,7 +457,7 @@ document.querySelectorAll('#tabs button').forEach(btn => {
     paint();
   });
 });
-document.getElementById('q').addEventListener('keydown', e => { if (e.key === 'Enter') doSearch(); });
+document.getElementById('q').addEventListener('keydown', e => { if (e.key === 'Enter') runSearch(); });
 document.getElementById('nlq').addEventListener('keydown', e => { if (e.key === 'Enter') buildFilter(); });
 
 async function loadDocuments() {
@@ -497,8 +496,8 @@ async function loadEntities() {
     if (entities.length === 0) { box.innerHTML = '<div class="muted">No entities extracted yet.</div>'; return; }
     box.innerHTML = entities.map(e => `
       <div class="row entity" style="cursor:default">
-        <span class="display">${esc(e.display)}<span class="kind">${esc(e.kind)}</span></span>
-        <span class="meta">×${e.occurrences}</span>
+        <span class="display">${esc(e.display)}</span>
+        <span class="meta">${e.occurrences} chunks</span>
       </div>`).join('');
   } catch (e) { box.innerHTML = `<div class="error">${esc(e.message)}</div>`; }
 }
@@ -511,14 +510,16 @@ function renderGraph(graph) {
   const edges = (Array.isArray(graph.edges) ? graph.edges : [])
     .filter(e => keys.has(e.source) && keys.has(e.target))
     .slice(0, 40);
-  const W = 560, H = 250, cx = W / 2, cy = H / 2;
-  const ring = Math.min(W, H) * 0.34;
+  const W = 560, H = 300, cx = W / 2, cy = H / 2;
+  const ring = Math.min(W, H) * 0.45;
   const positions = new Map();
   nodes.forEach((node, i) => {
     const angle = (2 * Math.PI * i) / nodes.length - Math.PI / 2;
     positions.set(node.key, {
       x: cx + ring * Math.cos(angle),
       y: cy + ring * Math.sin(angle),
+      angle,
+      stagger: i % 2,
     });
   });
   const lines = edges.map(edge => {
@@ -531,13 +532,16 @@ function renderGraph(graph) {
   const circles = nodes.map(node => {
     const p = positions.get(node.key);
     const count = Math.max(1, Number(node.occurrences) || 1);
-    const r = 5 + Math.min(7, Math.sqrt(count));
+    const r = 6 + Math.min(7, Math.sqrt(count));
+    const labelY = Math.sin(p.angle) >= 0
+      ? p.y + r + 13 + p.stagger * 9
+      : p.y - r - 7 - p.stagger * 9;
     return `<g class="graph-node" data-entity="${esc(node.display)}" tabindex="0" role="button"
         onclick="searchEntity(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();searchEntity(this)}">
-        <title>${esc(node.display)} · ${esc(node.kind)} · ×${count}</title>
+        <title>${esc(node.display)} · ${count} chunks</title>
         <circle class="halo" cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${(r + 6).toFixed(1)}"/>
         <circle class="node" cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${r.toFixed(1)}"/>
-        <text class="label" x="${p.x.toFixed(1)}" y="${(p.y + r + 12).toFixed(1)}">${esc(String(node.display || node.key).slice(0, 12))}</text>
+        <text class="label" x="${p.x.toFixed(1)}" y="${labelY.toFixed(1)}">${esc(String(node.display || node.key).slice(0, 9))}</text>
       </g>`;
   }).join('');
   const hint = edges.length === 0
@@ -561,7 +565,7 @@ function searchEntity(el) {
   const q = document.getElementById('q');
   q.value = entity;
   q.focus();
-  doSearch();
+  runSearch();
 }
 
 function mediaCard(item) {

@@ -970,7 +970,7 @@ pub fn plan_prune(candidates: &[PruneCandidate], policy: &PrunePolicy) -> Vec<Pr
 }
 
 #[cfg(test)]
-mod phase8_memory_tests {
+mod multimodal_memory_tests {
     use super::*;
 
     const NOW: i64 = 1_700_000_000;

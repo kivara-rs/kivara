@@ -67,7 +67,7 @@ pub(crate) fn run(
                 .filter(|value| !value.is_empty())
         })
         .unwrap_or_else(generate_token);
-    crate::phase9_cmd::with_bundle_arc(&path, password, false, |storage| {
+    crate::vault_cmd::with_bundle_arc(&path, password, false, |storage| {
         let (embedder, backend) = crate::select_embedder(None)?;
         let cfg = ServeConfig {
             token: token.clone(),

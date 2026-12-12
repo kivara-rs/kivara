@@ -1,6 +1,6 @@
 # CLI reference
 
-Complete command surface for `kivara` v0.1.4. For installation, the 30-second quickstart and measured benchmarks, start with the [README](../README.md).
+Every command in `kivara` v0.1.4. Start with the [README](../README.md) for installation, the 30-second quickstart and benchmarks.
 
 `kivara --help` groups commands into Core, Servers & Interactive, Snapshots & Evaluation, Security & Governance, Multilingual & Memory, and Import, Media & Diagnostics. Global flag: `--password` (or `KIVARA_PASSWORD`) opens sealed bundles.
 
@@ -38,7 +38,7 @@ kivara query knowledge.kiv "topic" \
 - `--power-mode` accepts `battery`, `balanced` or `performance`.
 - `--no-vector`, `--no-rerank`, `--no-graph-boost` disable individual retrieval lanes.
 - `--quantize int8` on `init`/`add` stores vectors in 264 B instead of 1,024 B per 256-dim vector with measured 0.9880 Recall@10.
-- `--quantize binary` packs to 36 B with Hamming scoring; it is intended for dense learned embeddings. On sparse hashing vectors it measures 0.0040 Recall@10 (see the [README benchmarks](../README.md#measured-performance)).
+- `--quantize binary` packs to 36 B with Hamming scoring; it needs dense learned embeddings. On sparse hashing vectors it measures 0.0040 Recall@10 (see the [README benchmarks](../README.md#measured-performance)).
 
 Every hit carries an exact `[n] document > section (p. 2, lines 17-25)` citation and a trust marker.
 

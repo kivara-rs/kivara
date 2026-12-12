@@ -3551,6 +3551,8 @@ pub fn decode_f32(blob: &[u8]) -> Result<Vec<f32>> {
         .collect())
 }
 
+/// Wall-clock seconds since the Unix epoch for bundle timestamps; returns 0
+/// when the system clock predates the epoch so metadata stays representable.
 pub(crate) fn unix_now() -> i64 {
     SystemTime::now()
         .duration_since(UNIX_EPOCH)
@@ -4140,7 +4142,7 @@ mod tests {
         let stats = expect_ok(storage.stats());
         assert_eq!(stats.entities, 2, "expected 'kivara corp' + 'tag:rustlang'");
         // Deleting the document removes its graph edges AND prunes the now
-        // orphaned entity rows (graph integrity, Phase 5).
+        // orphaned entity rows (graph integrity).
         assert!(expect_ok(storage.delete_document("entities.md")));
         let stats = expect_ok(storage.stats());
         assert_eq!(stats.entities, 0, "orphaned entities must be pruned");
@@ -5003,13 +5005,8 @@ mod tests {
     /// Raw connection for test-time corruption injection (bypasses Storage
     /// invariants on purpose).
     fn self_conn_for_test(storage: &Storage) -> rusqlite::Connection {
-        // The test needs raw SQL access; open the same file separately. For
-        // in-memory stores this returns a fresh handle, so corruption tests
-        // use file-backed stores where needed. Here we expose the internal
-        // connection through a temporary file round-trip only for file
-        // stores; for memory stores we reach into the slot via SQL through
-        // the public diagnose API instead. Simplest correct approach: the
-        // tests that need raw SQL open file-backed stores.
+        // Corruption tests need raw SQL on the same database file; an
+        // in-memory store yields an independent handle, so those use files.
         match storage.path() {
             Some(path) => rusqlite::Connection::open(path).expect("raw open"),
             None => rusqlite::Connection::open_in_memory().expect("memory open"),

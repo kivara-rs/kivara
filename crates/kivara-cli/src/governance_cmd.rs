@@ -1,5 +1,5 @@
-//! Phase 10 CLI services: attestation, traveling policies, recipes, mesh and
-//! federated/time-travel query helpers.
+//! Attestation, traveling policies, recipes, mesh and federated/time-travel
+//! query helpers.
 
 use std::net::{SocketAddr, TcpListener};
 use std::path::{Path, PathBuf};
@@ -11,7 +11,7 @@ use kivara_core::governance::{BundlePolicy, Governance, GovernanceError, KeyPair
 use kivara_core::recipes::{PowerMode, RecipeStore, RetrievalRecipe};
 use kivara_core::storage::Storage;
 
-use crate::phase9_cmd;
+use crate::vault_cmd;
 
 /// Generates an Ed25519 keypair and prints the public key.
 pub(crate) fn keygen(output: &Path) -> Result<()> {
@@ -26,7 +26,7 @@ pub(crate) fn keygen(output: &Path) -> Result<()> {
 /// Signs the canonical bundle manifest with a private key.
 pub(crate) fn sign(path: &Path, key_path: &Path, password: Option<&str>) -> Result<()> {
     let key = KeyPair::read(key_path).with_context(|| format!("read {}", key_path.display()))?;
-    phase9_cmd::with_bundle(path, password, false, |storage| {
+    vault_cmd::with_bundle(path, password, false, |storage| {
         let manifest = Governance::new(storage)
             .sign(&key)
             .context("sign bundle manifest")?;
@@ -45,7 +45,7 @@ pub(crate) fn sign(path: &Path, key_path: &Path, password: Option<&str>) -> Resu
 
 /// Verifies a bundle attestation against its current content.
 pub(crate) fn verify(path: &Path, password: Option<&str>) -> Result<()> {
-    phase9_cmd::with_bundle(path, password, false, |storage| {
+    vault_cmd::with_bundle(path, password, false, |storage| {
         match Governance::new(storage).verify() {
             Ok(report) => {
                 println!("verified: {}", path.display());
@@ -63,7 +63,7 @@ pub(crate) fn verify(path: &Path, password: Option<&str>) -> Result<()> {
 
 /// Prints the traveling policy embedded in a bundle.
 pub(crate) fn policy_show(path: &Path, password: Option<&str>) -> Result<()> {
-    phase9_cmd::with_bundle(path, password, false, |storage| {
+    vault_cmd::with_bundle(path, password, false, |storage| {
         let policy = Governance::new(storage).policy()?;
         println!("{}", serde_json::to_string_pretty(&policy)?);
         Ok(())
@@ -74,7 +74,7 @@ pub(crate) fn policy_show(path: &Path, password: Option<&str>) -> Result<()> {
 pub(crate) fn policy_set(path: &Path, json: &str, password: Option<&str>) -> Result<()> {
     let policy: BundlePolicy =
         serde_json::from_str(json).context("policy must be a JSON BundlePolicy object")?;
-    phase9_cmd::with_bundle(path, password, false, |storage| {
+    vault_cmd::with_bundle(path, password, false, |storage| {
         Governance::new(storage).set_policy(policy)?;
         println!("policy updated: {}", path.display());
         Ok(())

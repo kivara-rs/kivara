@@ -1,4 +1,4 @@
-//! Phase 7 end-to-end integration tests.
+//! Bundle compatibility and evaluation integration tests.
 //!
 //! Covers `.kiv` / legacy `.kivra` compatibility, additive schema v5
 //! migration, distance metrics, automatic chunk healing, named snapshots /

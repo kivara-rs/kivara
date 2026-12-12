@@ -1,6 +1,7 @@
-//! Phase 10 end-to-end gates: v8 migration, attestation, traveling policies,
-//! federation, binary quantization, time travel, multi-hop graph, citations,
-//! recipe versioning and authenticated mesh transfer.
+//! Federation and governance end-to-end gates: v8 migration, attestation,
+//! traveling policies, federation, binary quantization, time travel,
+//! multi-hop graph, citations, recipe versioning and authenticated mesh
+//! transfer.
 
 use std::net::TcpListener;
 use std::time::Duration;

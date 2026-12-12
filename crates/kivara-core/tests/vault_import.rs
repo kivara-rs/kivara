@@ -1,5 +1,6 @@
-//! Phase 9 integration gates: v7 migration, security hardening, bounded-RAM
-//! vector search and migration bridges. No `unwrap`/`expect` outside helpers.
+//! Vault and import integration gates: v7 migration, security hardening,
+//! bounded-RAM vector search and migration bridges. No `unwrap`/`expect`
+//! outside helpers.
 
 use std::path::PathBuf;
 

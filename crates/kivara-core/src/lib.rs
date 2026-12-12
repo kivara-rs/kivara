@@ -47,10 +47,10 @@ pub mod media;
 pub mod memory;
 #[cfg(feature = "sqlite")]
 pub mod mesh;
+#[cfg(feature = "sqlite")]
+pub mod multimodal_store;
 pub mod nlfilter;
 pub mod paths;
-#[cfg(feature = "sqlite")]
-pub mod phase8;
 #[cfg(feature = "sqlite")]
 pub mod pipeline;
 pub mod privacy;
@@ -133,14 +133,14 @@ pub use mesh::{
     DEFAULT_MESH_PORT, MAX_MESH_BYTES, MESH_MAGIC, MeshError, MeshRequest, MeshResponse, discover,
     encode_announcement, fetch_bundle, parse_announcement, ping, serve_once, verify_bundle_bytes,
 };
+#[cfg(feature = "sqlite")]
+pub use multimodal_store::{MediaDetail, MediaInput, MediaRecord, MediaStats, Phase8Stats};
 pub use nlfilter::{NaturalFilter, NlFilterError, parse_natural_filter};
 pub use paths::{
     BRAND, DEFAULT_BUNDLE, LEGACY_EXTENSION, MigrationPlan, PRIMARY_EXTENSION, alternate_extension,
     is_bundle, is_legacy_bundle, is_primary_bundle, plan_migration, resolve_existing,
     with_primary_extension,
 };
-#[cfg(feature = "sqlite")]
-pub use phase8::{MediaDetail, MediaInput, MediaRecord, MediaStats, Phase8Stats};
 #[cfg(feature = "sqlite")]
 pub use pipeline::{
     BatchEmbedder, DEFAULT_BATCH_SIZE, FileOutcome, FileStatus, IngestSummary, embed_missing,

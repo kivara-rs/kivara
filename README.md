@@ -32,7 +32,7 @@ From source (CLI): `cargo install --path crates/kivara-cli`
 
 ### Publishing status (v0.1.4)
 
-The standalone CLI binaries are published on [GitHub Releases](https://github.com/kivara-rs/kivara/releases); the installers above are the recommended way to get them. **The language packages are not on PyPI, npm, or crates.io yet**, so `pip install kivara`, `npm install kivara` and `cargo add kivara-core` will currently fail with a 404. Install them from this repository instead (verified on v0.1.4):
+CLI binaries are on [GitHub Releases](https://github.com/kivara-rs/kivara/releases) — use the installers above. **The language packages are not on PyPI, npm, or crates.io yet**, so `pip install kivara`, `npm install kivara` and `cargo add kivara-core` will 404. Install them from this repository instead (verified on v0.1.4):
 
 ```sh
 # Python — builds the maturin wheel locally (needs a stable Rust toolchain)
@@ -48,7 +48,7 @@ npm install
 npm run build
 ```
 
-Node consumers can then install the local package with `npm install ../kivara/crates/kivara-node`. Registry publishing is planned for a later release; until then these are the supported install paths.
+Node consumers can then install the local package with `npm install ../kivara/crates/kivara-node`. Registry publishing comes in a later release; until then, use these paths.
 
 ## 30-second quickstart
 
@@ -140,7 +140,7 @@ curl -s -X POST http://127.0.0.1:8080/v1/query \
   -d '{"query":"retries","top_k":5}'
 ```
 
-Full request/response details: [CLI reference → REST API](docs/cli-reference.md#rest-api).
+Request and response details: [CLI reference → REST API](docs/cli-reference.md#rest-api).
 
 ## Measured performance
 

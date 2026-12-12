@@ -1065,7 +1065,7 @@ mod tests {
             "nodes must be clickable"
         );
         assert!(
-            STUDIO_HTML.contains("doSearch();"),
+            STUDIO_HTML.contains("runSearch();"),
             "clicking a node must run a playground search"
         );
         assert!(
@@ -1105,7 +1105,7 @@ mod tests {
     #[test]
     fn studio_html_search_never_hangs_on_failure() {
         let search_fn = STUDIO_HTML
-            .split("async function doSearch()")
+            .split("async function runSearch()")
             .nth(1)
             .unwrap_or("")
             .split("\nfunction paint()")
@@ -1113,15 +1113,15 @@ mod tests {
             .unwrap_or("");
         assert!(
             search_fn.contains("try {") && search_fn.contains("catch (err)"),
-            "doSearch must guard both fetch and rendering"
+            "runSearch must guard both fetch and rendering"
         );
         assert!(
             search_fn.contains("AbortController") && search_fn.contains("clearTimeout"),
-            "doSearch must bound a stalled request so Searching... cannot hang"
+            "runSearch must bound a stalled request so Searching... cannot hang"
         );
         assert!(
             search_fn.contains("data.error"),
-            "doSearch must treat error payloads as failures"
+            "runSearch must treat error payloads as failures"
         );
         assert!(
             STUDIO_HTML.contains("white-space: pre-wrap"),
@@ -1300,7 +1300,7 @@ mod tests {
     }
 
     #[test]
-    fn phase8_media_language_memory_and_prune_routes() {
+    fn media_language_memory_and_prune_routes() {
         let storage = expect_ok(Storage::open_in_memory());
         let embedder = HashingEmbedder::new(64).expect("dim");
         let empty = HashMap::new();

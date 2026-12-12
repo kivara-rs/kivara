@@ -44,13 +44,15 @@ pub(crate) enum ChatCommand {
     Unknown(String),
 }
 
+/// Runs the interactive REPL against one bundle, resolving the embedder once
+/// so every turn queries through the same model and backend label.
 pub(crate) fn run(
     path: PathBuf,
     top_k: usize,
     embedder_choice: Option<&str>,
     password: Option<&str>,
 ) -> Result<()> {
-    crate::phase9_cmd::with_bundle(&path, password, false, |storage| {
+    crate::vault_cmd::with_bundle(&path, password, false, |storage| {
         let (embedder, backend) = crate::select_embedder(embedder_choice)?;
         println!(
             "Kivara chat · {backend} ({}) · /help for commands",
@@ -169,6 +171,8 @@ fn process_line(
     Ok((lines, false))
 }
 
+/// Maps slash commands and their bare aliases onto one `ChatCommand`, so the
+/// REPL accepts `/stats` and `stats` without duplicating dispatch logic.
 pub(crate) fn parse_command(command: &str) -> ChatCommand {
     let mut parts = command.split_whitespace();
     let head = parts.next().unwrap_or("").to_ascii_lowercase();

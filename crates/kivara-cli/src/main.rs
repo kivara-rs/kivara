@@ -13,12 +13,12 @@ mod ask;
 mod bench;
 mod bundle_cmd;
 mod chat;
+mod governance_cmd;
 mod mcp;
-mod phase10_cmd;
-mod phase8_cmd;
-mod phase9_cmd;
+mod media_cmd;
 mod serve;
 mod ui_server;
+mod vault_cmd;
 mod watch;
 
 use std::net::SocketAddr;
@@ -1140,7 +1140,7 @@ fn run(cli: Cli) -> Result<()> {
             interactive,
         } => {
             if interactive {
-                phase9_cmd::interactive_init(&path, quantize)?;
+                vault_cmd::interactive_init(&path, quantize)?;
                 return Ok(());
             }
             let storage = Storage::open_with_options(&path, quantize_options(quantize))
@@ -1156,7 +1156,7 @@ fn run(cli: Cli) -> Result<()> {
             collection,
             embedder: embedder_choice,
         } => {
-            phase9_cmd::with_bundle(&path, password, false, |storage| {
+            vault_cmd::with_bundle(&path, password, false, |storage| {
                 let (embedder, backend) = select_embedder(embedder_choice.as_deref())?;
                 println!("embedder: {backend} ({})", embedder.model_name());
                 if files_missing(&inputs) {
@@ -1219,27 +1219,27 @@ fn run(cli: Cli) -> Result<()> {
             agent,
         } => {
             if let Some(snapshot) = as_of.as_deref() {
-                return phase9_cmd::with_bundle(&path, password, false, |storage| {
+                return vault_cmd::with_bundle(&path, password, false, |storage| {
                     kivara_core::Governance::new(storage).enforce(
                         &agent,
                         kivara_core::AgentAction::Search,
                         Some(query.as_str()),
                     )?;
-                    phase10_cmd::as_of_query(storage, snapshot, &query, top_k)
+                    governance_cmd::as_of_query(storage, snapshot, &query, top_k)
                 });
             }
             let plan = match recipe.as_deref() {
                 Some(name) => {
                     let storage = Storage::open(&path)?;
                     let active = kivara_core::RecipeStore::new(&storage).active(name)?;
-                    active.plan_for(phase10_cmd::power_mode(power_mode.as_deref()))
+                    active.plan_for(governance_cmd::power_mode(power_mode.as_deref()))
                 }
                 None => {
                     let default_recipe = kivara_core::RetrievalRecipe::new("default");
-                    default_recipe.plan_for(phase10_cmd::power_mode(power_mode.as_deref()))
+                    default_recipe.plan_for(governance_cmd::power_mode(power_mode.as_deref()))
                 }
             };
-            phase9_cmd::with_bundle(&path, password, false, |storage| {
+            vault_cmd::with_bundle(&path, password, false, |storage| {
                 let governance = kivara_core::Governance::new(storage);
                 governance.enforce(
                     &agent,
@@ -1262,7 +1262,7 @@ fn run(cli: Cli) -> Result<()> {
                         embedding_model: Some(embedder.model_name().to_string()),
                         metric: None,
                     };
-                    return phase10_cmd::federated_query(
+                    return governance_cmd::federated_query(
                         &path,
                         &links,
                         &query,
@@ -1383,12 +1383,12 @@ fn run(cli: Cli) -> Result<()> {
                 session.token
             );
             if open {
-                phase9_cmd::open_browser(&format!(
+                vault_cmd::open_browser(&format!(
                     "http://127.0.0.1:{port}/?token={}",
                     session.token
                 ));
             }
-            phase9_cmd::with_bundle_arc(&path, password, false, |storage| {
+            vault_cmd::with_bundle_arc(&path, password, false, |storage| {
                 let (embedder, backend) = select_embedder(None)?;
                 println!("embedder: {backend} ({})", embedder.model_name());
                 ui_server::serve(storage, embedder, session)?;
@@ -1413,7 +1413,7 @@ fn run(cli: Cli) -> Result<()> {
             bench::run(chunks, queries, seed, quantize, scale.is_some())?;
         }
         Command::Stats { path, collection } => {
-            phase9_cmd::with_bundle(&path, password, false, |storage| {
+            vault_cmd::with_bundle(&path, password, false, |storage| {
                 print_stats(&storage.stats_in_collection(collection.as_deref())?);
                 Ok(())
             })?;
@@ -1603,38 +1603,38 @@ fn run(cli: Cli) -> Result<()> {
             caption,
             collection,
             private,
-        } => phase8_cmd::media_add(&db, &path, &caption, &collection, private)?,
+        } => media_cmd::media_add(&db, &path, &caption, &collection, private)?,
         Command::MediaList {
             path,
             media_type,
             collection,
             json,
-        } => phase8_cmd::media_list(&path, media_type.as_deref(), collection.as_deref(), json)?,
+        } => media_cmd::media_list(&path, media_type.as_deref(), collection.as_deref(), json)?,
         Command::MediaSearch {
             path,
             query,
             top_k,
             media_type,
             caption_only,
-        } => phase8_cmd::media_search(&path, &query, top_k, media_type.as_deref(), caption_only)?,
-        Command::MediaInfo { path, id } => phase8_cmd::media_info(&path, id)?,
-        Command::LangDetect { text } => phase8_cmd::lang_detect(&text)?,
+        } => media_cmd::media_search(&path, &query, top_k, media_type.as_deref(), caption_only)?,
+        Command::MediaInfo { path, id } => media_cmd::media_info(&path, id)?,
+        Command::LangDetect { text } => media_cmd::lang_detect(&text)?,
         Command::LangPack {
             db,
             language,
             output,
             input,
             builtin,
-        } => phase8_cmd::lang_pack(&db, &language, output.as_deref(), input.as_deref(), builtin)?,
-        Command::LangStats { path } => phase8_cmd::lang_stats(&path)?,
+        } => media_cmd::lang_pack(&db, &language, output.as_deref(), input.as_deref(), builtin)?,
+        Command::LangStats { path } => media_cmd::lang_stats(&path)?,
         Command::LangInspect {
             path,
             query,
             expected,
             top_k,
             annotate,
-        } => phase8_cmd::lang_inspect(&path, &query, &expected, top_k, annotate)?,
-        Command::LangTune { db, language, k } => phase8_cmd::lang_tune(&db, &language, k)?,
+        } => media_cmd::lang_inspect(&path, &query, &expected, top_k, annotate)?,
+        Command::LangTune { db, language, k } => media_cmd::lang_tune(&db, &language, k)?,
         Command::Remember {
             db,
             episode,
@@ -1642,21 +1642,21 @@ fn run(cli: Cli) -> Result<()> {
             importance,
             trust,
             decay,
-        } => phase8_cmd::remember(&db, &episode, &content, importance, trust, decay)?,
-        Command::Recall { path, query, limit } => phase8_cmd::recall(&path, &query, limit)?,
+        } => media_cmd::remember(&db, &episode, &content, importance, trust, decay)?,
+        Command::Recall { path, query, limit } => media_cmd::recall(&path, &query, limit)?,
         Command::Prune {
             db,
             confirm,
             max_candidates,
-        } => phase8_cmd::prune(&db, confirm.as_deref(), max_candidates)?,
+        } => media_cmd::prune(&db, confirm.as_deref(), max_candidates)?,
         Command::Seal { path, output, fast } => {
-            phase9_cmd::seal_bundle(&path, output.as_deref(), password, fast)?;
+            vault_cmd::seal_bundle(&path, output.as_deref(), password, fast)?;
         }
         Command::Unseal { path, output } => {
-            phase9_cmd::unseal_bundle(&path, output.as_deref(), password)?;
+            vault_cmd::unseal_bundle(&path, output.as_deref(), password)?;
         }
         Command::Sanitize { path } => {
-            phase9_cmd::sanitize_bundle(&path, password)?;
+            vault_cmd::sanitize_bundle(&path, password)?;
         }
         Command::Import {
             db,
@@ -1674,7 +1674,7 @@ fn run(cli: Cli) -> Result<()> {
                 "\t" | "tab" => '\t',
                 other => bail!("unknown delimiter: {other} (use comma or tab)"),
             };
-            phase9_cmd::import_bundle(
+            vault_cmd::import_bundle(
                 &db,
                 &sources,
                 format.as_deref(),
@@ -1687,14 +1687,14 @@ fn run(cli: Cli) -> Result<()> {
                 password,
             )?;
         }
-        Command::Keygen { output } => phase10_cmd::keygen(&output)?,
-        Command::Sign { path, key } => phase10_cmd::sign(&path, &key, password)?,
-        Command::Verify { path } => phase10_cmd::verify(&path, password)?,
+        Command::Keygen { output } => governance_cmd::keygen(&output)?,
+        Command::Sign { path, key } => governance_cmd::sign(&path, &key, password)?,
+        Command::Verify { path } => governance_cmd::verify(&path, password)?,
         Command::Policy { path, show, set } => {
             if let Some(json) = set.as_deref() {
-                phase10_cmd::policy_set(&path, json, password)?;
+                governance_cmd::policy_set(&path, json, password)?;
             } else if show {
-                phase10_cmd::policy_show(&path, password)?;
+                governance_cmd::policy_show(&path, password)?;
             } else {
                 bail!("pass --show or --set <json>");
             }
@@ -1708,18 +1708,18 @@ fn run(cli: Cli) -> Result<()> {
             name,
         } => {
             if let Some(json) = save.as_deref() {
-                phase10_cmd::recipe_save(&path, &name, json)?;
+                governance_cmd::recipe_save(&path, &name, json)?;
             } else if let Some(name) = list.as_deref() {
-                phase10_cmd::recipe_list(&path, name)?;
+                governance_cmd::recipe_list(&path, name)?;
             } else if let Some(name) = rollback.as_deref() {
-                phase10_cmd::recipe_rollback(&path, name, version)?;
+                governance_cmd::recipe_rollback(&path, name, version)?;
             } else {
                 bail!("pass --save, --list or --rollback");
             }
         }
         Command::Mesh { action } => match action {
             MeshAction::Serve { path, port, key } => {
-                phase10_cmd::mesh_serve(&path, port, &key)?;
+                governance_cmd::mesh_serve(&path, port, &key)?;
             }
             MeshAction::Fetch {
                 peer,
@@ -1730,7 +1730,7 @@ fn run(cli: Cli) -> Result<()> {
                 let address: SocketAddr = peer
                     .parse()
                     .with_context(|| format!("invalid peer address: {peer}"))?;
-                phase10_cmd::mesh_fetch(address, &name, trusted_key.as_deref(), &output)?;
+                governance_cmd::mesh_fetch(address, &name, trusted_key.as_deref(), &output)?;
             }
         },
     }
@@ -1741,6 +1741,8 @@ fn files_missing(inputs: &[PathBuf]) -> bool {
     inputs.iter().all(|input| !input.exists())
 }
 
+/// Reports one ingestion result on stdout (indexed/deduplicated) or stderr
+/// (failed), so batch output stays scannable without parsing structured logs.
 pub(crate) fn print_file_outcome(outcome: &pipeline::FileOutcome) {
     match &outcome.status {
         pipeline::FileStatus::Indexed { chunks } => {
@@ -1758,6 +1760,8 @@ pub(crate) fn print_file_outcome(outcome: &pipeline::FileOutcome) {
     }
 }
 
+/// Prints the bundle's durable counts with stable labels for CLI consumers;
+/// omits the size line when no file backs the store.
 pub(crate) fn print_stats(stats: &Stats) {
     println!("documents:      {}", stats.documents);
     println!("chunks:         {}", stats.chunks);
@@ -1770,6 +1774,8 @@ pub(crate) fn print_stats(stats: &Stats) {
     }
 }
 
+/// Flattens a chunk to one terminal-friendly line for compact CLI listings,
+/// truncating on a character boundary with an ellipsis when it is too long.
 pub(crate) fn preview(content: &str, max_chars: usize) -> String {
     let flat = content.split_whitespace().collect::<Vec<_>>().join(" ");
     if flat.chars().count() <= max_chars {

@@ -286,7 +286,7 @@ kivara› /quit
   <div class="wrap">
     <div class="kicker">06 / INSTALL</div>
     <h2>One line, verified end to end</h2>
-    <p class="sub">Both installers detect OS/architecture, download the matching GitHub Release asset, verify its SHA-256 against <code>SHA256SUMS.txt</code>, and add <code>kivara</code> to PATH idempotently. Nothing is installed if verification fails.</p>
+    <p class="sub">Both installers detect your OS and architecture, download the matching release asset, verify its SHA-256 against <code>SHA256SUMS.txt</code>, and add <code>kivara</code> to PATH. If verification fails, nothing is installed.</p>
 
     <div class="grid c2">
       <div class="card"><div class="tag">LINUX / macOS</div>
@@ -307,7 +307,7 @@ kivara› /quit
 <span class="p">$</span> cargo test --workspace
 <span class="p">$</span> cargo clippy --all-targets -- -D warnings</pre>
     </div>
-    <p class="sub" style="margin-top:24px">Or build from source with a stable Rust toolchain. CI enforces <code>cargo test --workspace</code>, <code>cargo clippy --all-targets -- -D warnings</code>, <code>cargo fmt --all -- --check</code> and a <code>wasm32-unknown-unknown</code> check on every push.</p>
+    <p class="sub" style="margin-top:24px">Build from source with a stable Rust toolchain. CI runs <code>cargo test --workspace</code>, <code>cargo clippy --all-targets -- -D warnings</code>, <code>cargo fmt --all -- --check</code> and a <code>wasm32-unknown-unknown</code> check on every push.</p>
   </div>
 </section>
 

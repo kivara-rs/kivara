@@ -1,10 +1,10 @@
 # Guides
 
-Architecture, deployment patterns and deep dives. For commands and flags, see the [CLI reference](cli-reference.md); for the short pitch and quickstart, see the [README](../README.md).
+Architecture, deployment patterns and deep dives. Commands and flags live in the [CLI reference](cli-reference.md); the short pitch and quickstart are in the [README](../README.md).
 
 ## Installing the language bindings
 
-The CLI binaries ship on [GitHub Releases](https://github.com/kivara-rs/kivara/releases) via `install.sh` / `install.ps1`. As of v0.1.4 the Python, Node.js and Rust packages are **not yet published** to PyPI, npm or crates.io, so registry-style installs (`pip install kivara`, `npm install kivara`, `cargo add kivara-core`) will 404. Use the repository instead:
+CLI binaries ship on [GitHub Releases](https://github.com/kivara-rs/kivara/releases) via `install.sh` / `install.ps1`. Python, Node.js and Rust packages are **not published** to PyPI, npm or crates.io in v0.1.4 — registry-style installs (`pip install kivara`, `npm install kivara`, `cargo add kivara-core`) will 404. Install from the repository instead:
 
 ```sh
 # Python (pyo3 + maturin; builds locally, needs a stable Rust toolchain)
@@ -20,7 +20,7 @@ npm install
 npm run build
 ```
 
-`npm run build` invokes `napi build --release --platform --binary-only`, which emits `kivara-node.<platform>-<arch>-<abi>.node` next to the hand-written `index.js` loader. From another project, `npm install ../kivara/crates/kivara-node` then makes `require('kivara')` resolve to that built addon.
+`npm run build` emits `kivara-node.<platform>-<arch>-<abi>.node` beside the hand-written `index.js` loader. In another project, `npm install ../kivara/crates/kivara-node` makes `require('kivara')` resolve to that addon.
 
 ## Architecture
 

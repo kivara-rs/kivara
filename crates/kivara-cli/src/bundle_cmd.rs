@@ -1,4 +1,4 @@
-//! Phase 7 CLI subcommands: version-control-friendly bundle operations,
+//! Version-control-friendly bundle operations,
 //! self-evaluation, static HTML export, privacy annotations, observability,
 //! distance metrics, cost estimation, adaptive fallback and legacy migration.
 //!

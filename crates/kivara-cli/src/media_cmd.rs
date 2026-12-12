@@ -1,5 +1,5 @@
-//! Phase 8 CLI commands: multimodal assets, low-resource language sandbox,
-//! agentic episodic memory and adaptive index pruning.
+//! Multimodal assets, low-resource language sandbox, agentic episodic memory
+//! and adaptive index pruning.
 
 use std::path::Path;
 
@@ -10,7 +10,7 @@ use kivara_core::lang_sandbox::{
     tune_weights,
 };
 use kivara_core::media::{MediaFilter, MediaLimits, MediaType};
-use kivara_core::phase8::MediaInput;
+use kivara_core::multimodal_store::MediaInput;
 use kivara_core::storage::Storage;
 use kivara_embed::{HashingMultimodalEmbedder, Modality, MultimodalEmbedder};
 use serde_json::json;

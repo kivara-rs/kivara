@@ -18,7 +18,7 @@ use std::sync::Arc;
 use anyhow::Result;
 use kivara_core::Chunker;
 use kivara_core::media::{MediaFilter, MediaLimits, MediaType};
-use kivara_core::phase8::MediaInput;
+use kivara_core::multimodal_store::MediaInput;
 use kivara_core::pipeline;
 use kivara_core::search::SearchFilter;
 use kivara_core::storage::Storage;
@@ -38,7 +38,7 @@ const SEARCH_TOP_K_DEFAULT: usize = 8;
 
 /// Runs the stdio loop until stdin closes.
 pub(crate) fn run(path: PathBuf, password: Option<&str>) -> Result<()> {
-    crate::phase9_cmd::with_bundle_arc(&path, password, false, |storage| {
+    crate::vault_cmd::with_bundle_arc(&path, password, false, |storage| {
         let (embedder, backend) = crate::select_embedder(None)?;
         eprintln!("[mcp] serving {} (embedder: {backend})", path.display());
 
@@ -810,7 +810,7 @@ mod tests {
     }
 
     #[test]
-    fn phase8_memory_and_language_tools_roundtrip() {
+    fn multimodal_memory_and_language_tools_roundtrip() {
         let (storage, embedder) = setup();
         let remembered = call(
             &storage,
@@ -862,7 +862,7 @@ mod tests {
     }
 
     #[test]
-    fn phase8_media_and_prune_tools() {
+    fn media_and_prune_tools() {
         let (storage, embedder) = setup();
         let search = call(
             &storage,

@@ -1,5 +1,5 @@
-//! Phase 9 CLI services: sealed bundles, migration bridges, interactive
-//! onboarding and password-protected transparent open.
+//! Sealed bundles, migration bridges, interactive onboarding and
+//! password-protected transparent open.
 
 use std::io::Write;
 use std::path::{Path, PathBuf};

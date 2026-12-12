@@ -1,4 +1,4 @@
-//! Phase 8 end-to-end integration tests.
+//! Multimodal and agent-memory integration tests.
 //!
 //! Covers additive schema v6 migration, pure-Rust media probing and bounded
 //! payloads, cross-modal search with media filters, Ethiopic/Amharic lexical

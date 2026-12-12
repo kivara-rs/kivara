@@ -22,7 +22,7 @@ pub(crate) fn run(
     embedder_choice: Option<&str>,
     password: Option<&str>,
 ) -> Result<()> {
-    crate::phase9_cmd::with_bundle(&storage_path, password, false, |storage| {
+    crate::vault_cmd::with_bundle(&storage_path, password, false, |storage| {
         let (embedder, backend) = crate::select_embedder(embedder_choice)?;
         println!("embedder: {backend} ({})", embedder.model_name());
 
