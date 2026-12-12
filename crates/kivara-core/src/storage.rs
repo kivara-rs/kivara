@@ -54,6 +54,16 @@ pub const SCHEMA_VERSION: u32 = 8;
 /// ingestion transaction while keeping a stuck peer from hanging forever.
 pub const BUSY_TIMEOUT: Duration = Duration::from_secs(5);
 
+/// Retry schedule used only while opening a file-backed bundle.
+///
+/// A freshly downloaded executable in a user profile folder can briefly hold
+/// a Windows Defender scan lock on the `-wal`/`-shm` sidecars. SQLite reports
+/// that as a transient disk I/O or busy/locked error. Six attempts with a
+/// bounded 80–150 ms pause let the scan finish without surfacing a spurious
+/// open failure; unrelated SQLite errors still fail immediately.
+const OPEN_RETRY_ATTEMPTS: usize = 6;
+const OPEN_RETRY_DELAYS_MS: [u64; OPEN_RETRY_ATTEMPTS - 1] = [80, 95, 110, 130, 150];
+
 /// Number of candidate chunks whose entities seed graph expansion.
 const GRAPH_SEED_LIMIT: usize = 8;
 
@@ -679,8 +689,7 @@ impl Storage {
             );
         }
         let resolved = crate::paths::resolve_existing(requested);
-        let conn = Connection::open(&resolved)?;
-        configure(&conn)?;
+        let conn = open_with_retry(&resolved)?;
         let storage = Self {
             conn: Mutex::new(conn),
             path: Some(resolved.clone()),
@@ -3473,6 +3482,67 @@ fn post_filter(hits: &mut Vec<SearchHit>, filter: Option<&SearchFilter>) {
     }
 }
 
+/// Whether an SQLite failure is a transient lock/IO race worth retrying.
+///
+/// `rusqlite` maps SQLite disk I/O errors (including the `-wal`/`-shm` scan
+/// lock reported as 1546 on Windows) to `ErrorCode::SystemIoFailure`; busy
+/// and locked errors share the same short retry window.
+fn is_transient_open_error(error: &rusqlite::Error) -> bool {
+    matches!(
+        error,
+        rusqlite::Error::SqliteFailure(sqlite_error, _)
+            if matches!(
+                sqlite_error.code,
+                rusqlite::ErrorCode::SystemIoFailure
+                    | rusqlite::ErrorCode::DatabaseBusy
+                    | rusqlite::ErrorCode::DatabaseLocked
+            )
+    )
+}
+
+/// Pauses for the current attempt when `error` is transient and retries remain.
+fn retry_transient_open_error(
+    error: &rusqlite::Error,
+    attempt: usize,
+    stage: &'static str,
+) -> bool {
+    if attempt + 1 >= OPEN_RETRY_ATTEMPTS || !is_transient_open_error(error) {
+        return false;
+    }
+    debug!(attempt = attempt + 1, stage, error = %error, "retrying transient SQLite bundle open failure");
+    std::thread::sleep(Duration::from_millis(OPEN_RETRY_DELAYS_MS[attempt]));
+    true
+}
+
+/// Opens and configures a file-backed connection with bounded lock retries.
+///
+/// The whole open/pragma sequence is retried so a half-configured connection
+/// cannot escape into normal use after a transient sidecar-file lock.
+fn open_with_retry(path: &Path) -> Result<Connection> {
+    for attempt in 0..OPEN_RETRY_ATTEMPTS {
+        let conn = match Connection::open(path) {
+            Ok(conn) => conn,
+            Err(error) => {
+                if retry_transient_open_error(&error, attempt, "open") {
+                    continue;
+                }
+                return Err(error.into());
+            }
+        };
+        match configure(&conn) {
+            Ok(()) => return Ok(conn),
+            Err(KivaraError::Storage(StorageError::Sql(error))) => {
+                if retry_transient_open_error(&error, attempt, "pragma") {
+                    continue;
+                }
+                return Err(error.into());
+            }
+            Err(error) => return Err(error),
+        }
+    }
+    unreachable!("the retry loop returns on its final attempt")
+}
+
 /// Applies the WAL/NORMAL/foreign-keys connection settings.
 ///
 /// Called for every `Storage` handle, file-backed or in-memory. The busy
@@ -3752,6 +3822,24 @@ mod tests {
             expect_ok(conn.query_row("PRAGMA journal_mode", [], |row| row.get(0)));
         assert!(busy >= 5000);
         assert_eq!(journal, "memory");
+    }
+
+    #[test]
+    fn open_succeeds_across_rapid_reopen_cycles() {
+        let dir = expect_ok(tempfile::tempdir());
+        let path = dir.path().join("rapid-reopen.kiv");
+
+        for cycle in 0..OPEN_RETRY_ATTEMPTS {
+            let storage = expect_ok(Storage::open(&path));
+            assert_eq!(
+                expect_ok(storage.stats()).schema_version,
+                SCHEMA_VERSION,
+                "cycle {cycle} left the bundle in an unusable state"
+            );
+        }
+
+        let storage = expect_ok(Storage::open(&path));
+        assert_eq!(expect_ok(storage.stats()).schema_version, SCHEMA_VERSION);
     }
 
     #[test]

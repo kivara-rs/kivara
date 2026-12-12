@@ -1,6 +1,6 @@
 # CLI reference
 
-Every command in `kivara` v0.1.4. Start with the [README](../README.md) for installation, the 30-second quickstart and benchmarks.
+Every command in `kivara` v0.1.5. Start with the [README](../README.md) for installation, the 30-second quickstart and benchmarks.
 
 `kivara --help` groups commands into Core, Servers & Interactive, Snapshots & Evaluation, Security & Governance, Multilingual & Memory, and Import, Media & Diagnostics. Global flag: `--password` (or `KIVARA_PASSWORD`) opens sealed bundles.
 

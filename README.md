@@ -30,9 +30,9 @@ Both installers detect OS/arch, verify SHA-256 against the release's `SHA256SUMS
 
 From source (CLI): `cargo install --path crates/kivara-cli`
 
-### Publishing status (v0.1.4)
+### Publishing status (v0.1.5)
 
-CLI binaries are on [GitHub Releases](https://github.com/kivara-rs/kivara/releases) — use the installers above. **The language packages are not on PyPI, npm, or crates.io yet**, so `pip install kivara`, `npm install kivara` and `cargo add kivara-core` will 404. Install them from this repository instead (verified on v0.1.4):
+CLI binaries are on [GitHub Releases](https://github.com/kivara-rs/kivara/releases) — use the installers above. **The language packages are not on PyPI, npm, or crates.io yet**, so `pip install kivara`, `npm install kivara` and `cargo add kivara-core` will 404. Install them from this repository instead (verified on v0.1.5):
 
 ```sh
 # Python — builds the maturin wheel locally (needs a stable Rust toolchain)

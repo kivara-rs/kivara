@@ -2,7 +2,7 @@
 # Kivara one-line installer (Linux / macOS).
 #
 #   curl -fsSL https://raw.githubusercontent.com/kivara-rs/kivara/main/install.sh | sh
-#   KIVARA_VERSION=v0.1.4 sh install.sh          # pin a release
+#   KIVARA_VERSION=v0.1.5 sh install.sh          # pin a release
 #   KIVARA_REPO=my-org/kivara sh install.sh      # custom fork / mirror
 #   KIVARA_INSTALL_DIR=~/bin sh install.sh       # custom install dir
 #

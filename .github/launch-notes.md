@@ -1,6 +1,6 @@
 # Kivara Launch Kit
 
-> Everything needed to publish, demo and talk about Kivara v0.1.4.
+> Everything needed to publish, demo and talk about Kivara v0.1.5.
 > Keep the tone technical, honest and specific — no "revolutionary", no
 > unverifiable benchmarks, no competitor trash-talk.
 
@@ -65,7 +65,7 @@ WASM.
 | `SECURITY.md`, `CONTRIBUTING.md` | Trust & contribution docs | Link from the landing page footer |
 
 The one-line installers, landing page and README are pinned to
-`kivara-rs/kivara`. Tag a release `v0.1.4`; the workflow publishes the five
+`kivara-rs/kivara`. Tag a release `v0.1.5`; the workflow publishes the five
 archives and `SHA256SUMS.txt` that the installers expect.
 
 For an OG image, render `assets/hero-banner.svg` to PNG at 1200×630 with
@@ -99,7 +99,7 @@ python demo/generate_demo.py --clean
 ```
 
 - [x] Pin every install command to `kivara-rs/kivara`.
-- [ ] Tag `v0.1.4`; confirm the release contains all 5 archives +
+- [ ] Tag `v0.1.5`; confirm the release contains all 5 archives +
       `SHA256SUMS.txt`.
 - [ ] Verify one installer end-to-end on a clean machine/container.
 - [ ] Render the OG image; preview `website/index.html` locally.
@@ -137,7 +137,7 @@ render `demo/demo.gif`, then attach it to the release notes and README.
 
 ## 5. Release notes (draft)
 
-**Kivara v0.1.4 — the entire RAG stack in one file**
+**Kivara v0.1.5 — the entire RAG stack in one file**
 
 Kivara is a zero-config, embedded RAG engine in pure safe Rust. One portable
 `.kiv` SQLite bundle holds your text, FTS5 index, HNSW vector graph, entity
@@ -160,7 +160,7 @@ Highlights:
 - **Composable** — linked bundles without merging, time-travel queries,
   versioned retrieval recipes, energy-aware power modes, pure-Rust LAN P2P mesh.
 - **Assurance** — `forbid(unsafe_code)`, zero `unwrap`/`expect` in library
-  code, 405 tests, clean Clippy/fmt/WASM gates, an Anchor Matrix suite proving
+  code, 424 tests, clean Clippy/fmt/WASM gates, an Anchor Matrix suite proving
   all features compose without SQLite contention, and a concurrency stress
   suite covering WAL readers/writer, citation/HNSW sync and malformed files.
 - **Measured tradeoffs** — `kivara bench --quantize` publishes Recall@10,
@@ -176,7 +176,7 @@ Dual-licensed MIT OR Apache-2.0.
 
 **X / Twitter (thread, 5 posts)**
 
-1. > We shipped Kivara v0.1.4: the entire RAG stack in one portable `.kiv` file.
+1. > We shipped Kivara v0.1.5: the entire RAG stack in one portable `.kiv` file.
    > BM25 + HNSW + knowledge graph + governance, in pure safe Rust. No server,
    > no config, no cloud required. 🧵
 
@@ -192,12 +192,12 @@ Dual-licensed MIT OR Apache-2.0.
    > Studio UI, MCP stdio, Python, Node.js and WASM. Plus ChaCha20-Poly1305
    > sealed bundles and Ed25519 tamper detection.
 
-5. > `forbid(unsafe_code)`, 405 tests, clean Clippy/fmt/WASM gates, one-line
+5. > `forbid(unsafe_code)`, 424 tests, clean Clippy/fmt/WASM gates, one-line
    > SHA-256-verified installers. MIT/Apache-2.0. Link below 👇
 
 **LinkedIn / longer form**
 
-> Today we're releasing Kivara v0.1.4 — an embedded RAG engine that fits in one
+> Today we're releasing Kivara v0.1.5 — an embedded RAG engine that fits in one
 > file.
 >
 > The problem we kept hitting: a RAG feature needs a vector DB, a keyword
@@ -214,7 +214,7 @@ Dual-licensed MIT OR Apache-2.0.
 > pure-Rust LAN mesh.
 >
 > It's written in Rust with `#![forbid(unsafe_code)]`, zero panicking unwraps in
-> library code, and 405 passing tests. Measured on a 2,004-chunk corpus:
+> library code, and 424 passing tests. Measured on a 2,004-chunk corpus:
 > 912 µs HNSW p50, 19,055 chunks/s ingestion, 5.70 ms hybrid p99. Quantization
 > is measured too: int8 0.9880 Recall@10 at −74.2% bytes, binary 1-bit 0.0040
 > at −96.5% bytes. All numbers are reproducible with `kivara bench`.
@@ -266,7 +266,7 @@ Dual-licensed MIT OR Apache-2.0.
 
 ## 8. Distribution checklist
 
-- [ ] GitHub Release `v0.1.4` with notes (§5), 5 archives + `SHA256SUMS.txt`.
+- [ ] GitHub Release `v0.1.5` with notes (§5), 5 archives + `SHA256SUMS.txt`.
 - [ ] Landing page deployed (`website/index.html` is static — any host works).
 - [ ] README updated with the real repo URL and OG image.
 - [ ] `crates.io`: publish `kivara-core`, `kivara-embed`, `kivara-cli`.

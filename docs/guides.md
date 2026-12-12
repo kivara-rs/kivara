@@ -4,7 +4,7 @@ Architecture, deployment patterns and deep dives. Commands and flags live in the
 
 ## Installing the language bindings
 
-CLI binaries ship on [GitHub Releases](https://github.com/kivara-rs/kivara/releases) via `install.sh` / `install.ps1`. Python, Node.js and Rust packages are **not published** to PyPI, npm or crates.io in v0.1.4 — registry-style installs (`pip install kivara`, `npm install kivara`, `cargo add kivara-core`) will 404. Install from the repository instead:
+CLI binaries ship on [GitHub Releases](https://github.com/kivara-rs/kivara/releases) via `install.sh` / `install.ps1`. Python, Node.js and Rust packages are **not published** to PyPI, npm or crates.io in v0.1.5 — registry-style installs (`pip install kivara`, `npm install kivara`, `cargo add kivara-core`) will 404. Install from the repository instead:
 
 ```sh
 # Python (pyo3 + maturin; builds locally, needs a stable Rust toolchain)
