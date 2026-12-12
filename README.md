@@ -28,7 +28,27 @@ irm https://raw.githubusercontent.com/kivara-rs/kivara/main/install.ps1 | iex
 
 Both installers detect OS/arch, verify SHA-256 against the release's `SHA256SUMS.txt`, and add `kivara` to PATH idempotently. On Windows, `kivara.exe` is a CLI tool: run it from PowerShell or Terminal, not by double-clicking it in Explorer.
 
-From source: `cargo install --path crates/kivara-cli`
+From source (CLI): `cargo install --path crates/kivara-cli`
+
+### Publishing status (v0.1.4)
+
+The standalone CLI binaries are published on [GitHub Releases](https://github.com/kivara-rs/kivara/releases); the installers above are the recommended way to get them. **The language packages are not on PyPI, npm, or crates.io yet**, so `pip install kivara`, `npm install kivara` and `cargo add kivara-core` will currently fail with a 404. Install them from this repository instead (verified on v0.1.4):
+
+```sh
+# Python — builds the maturin wheel locally (needs a stable Rust toolchain)
+pip install "git+https://github.com/kivara-rs/kivara#subdirectory=crates/kivara-py"
+
+# Rust — engine crate as a git dependency
+cargo add --git https://github.com/kivara-rs/kivara kivara-core
+
+# Node.js — builds the native .node addon locally (needs Rust + Node >= 18)
+git clone https://github.com/kivara-rs/kivara.git
+cd kivara/crates/kivara-node
+npm install
+npm run build
+```
+
+Node consumers can then install the local package with `npm install ../kivara/crates/kivara-node`. Registry publishing is planned for a later release; until then these are the supported install paths.
 
 ## 30-second quickstart
 
@@ -54,39 +74,58 @@ Also available: `kivara chat knowledge.kiv` (terminal REPL), `kivara serve knowl
 
 ## Every surface, same engine
 
-**Python** — `pip install kivara` (maturin wheel; GIL released around search):
+**Python** — `pip install "git+https://github.com/kivara-rs/kivara#subdirectory=crates/kivara-py"` (maturin wheel; GIL released around search):
 
 ```python
 from kivara import Kivara
 db = Kivara("knowledge.kiv")
 db.add("./docs", recursive=True)
-for hit in db.query("retries", top_k=5):
-    print(hit["score"], hit["citation"], hit["document"])
+for hit in db.query("retry budget", top_k=5):
+    print(hit["score"], hit["source"], hit["document"], hit["hierarchy"])
+db.close()
 ```
 
-**Node.js** — napi-rs bindings on a libuv worker pool:
+**Node.js** — napi-rs bindings on a libuv worker pool (build the addon as shown in [Install](#install), then `npm install ../kivara/crates/kivara-node`):
 
 ```js
 const { Kivara } = require('kivara');
 const db = new Kivara('knowledge.kiv');
 await db.add('./docs', true);
-console.log(await db.query('retries', 5));
+console.log(await db.query('retry budget', 5));
 ```
 
-**Rust** — the engine crate directly:
+**Rust** — `cargo add --git https://github.com/kivara-rs/kivara kivara-core` (plus `kivara-embed` for the offline hashing embedder):
 
 ```rust
 use kivara_core::{
     chunker::{Chunker, DocKind, TextChunker},
+    citation::format_citation,
+    search::SearchFilter,
     storage::Storage,
 };
+use kivara_embed::{EmbeddingProvider, HashingEmbedder};
 
 let db = Storage::open("knowledge.kiv")?;
 let text = std::fs::read_to_string("notes.md")?;
 let chunks = TextChunker::new().chunk(&text)?;
 db.add_document("notes.md", DocKind::Text, &text, &chunks)?;
-for hit in db.search_hybrid("retries", None, 5, None)? {
-    println!("{} {}", hit.citation, hit.score);
+
+let embedder = HashingEmbedder::new(HashingEmbedder::DEFAULT_DIM)?;
+let mut vectors = embedder.embed(&["retry budget"])?;
+let vector = vectors.pop().ok_or("no vector")?;
+let filter = SearchFilter {
+    document_path: None,
+    collection: None,
+    metadata: None,
+    embedding_model: Some(embedder.model_name().to_string()),
+    metric: None,
+};
+for (index, hit) in db
+    .search_hybrid("retry budget", Some(&vector), 5, Some(&filter))?
+    .iter()
+    .enumerate()
+{
+    println!("{} score={:.6}", format_citation(index + 1, hit), hit.score);
 }
 ```
 

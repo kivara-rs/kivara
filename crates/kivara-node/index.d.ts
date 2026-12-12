@@ -63,3 +63,9 @@ export declare class Kivara {
   /** Persists the HNSW graph into the .kiv file. */
   saveIndex(): Promise<number>;
 }
+
+/** Provider names shared with the CLI provider matrix. */
+export declare function providerMatrix(): string[];
+
+/** Scan untrusted text for prompt injection and invisible control characters. */
+export declare function securityScan(text: string): string;

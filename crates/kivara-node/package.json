@@ -23,9 +23,12 @@
     "binaryName": "kivara-node",
     "targets": ["x86_64-pc-windows-msvc"]
   },
+  "devDependencies": {
+    "@napi-rs/cli": "^3.12.0"
+  },
   "scripts": {
-    "build": "napi build --release --platform",
-    "build:debug": "napi build --platform",
+    "build": "napi build --release --platform --binary-only",
+    "build:debug": "napi build --platform --binary-only",
     "prepublishOnly": "npm run build"
   }
 }

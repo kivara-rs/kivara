@@ -11,10 +11,11 @@
 //! db.close()
 //! ```
 //!
-//! Embedding and search release the Python GIL (`py.allow_threads`), so
+//! Embedding and search release the Python GIL (`py.detach`), so
 //! multithreaded and async applications get full native Rust speed. Set
-//! `model="onnx"` to use real local ONNX embeddings (falls back to hashing
-//! when the ONNX runtime or model is unavailable on the machine).
+//! `model="onnx"` to use real local ONNX embeddings; if the ONNX runtime or
+//! model is unavailable, construction raises a clear error and
+//! `model="hashing"` is the zero-download offline alternative.
 //!
 //! Build with [maturin](https://www.maturin.rs): `maturin develop --release`.
 
@@ -447,6 +448,19 @@ impl Kivara {
         result.set_item("requires_approval", preview.requires_approval)?;
         result.set_item("candidates", preview.candidates.len())?;
         Ok(result.unbind())
+    }
+
+    /// Persist the HNSW vector index and release this handle.
+    ///
+    /// SQLite connections are closed when the object is dropped, so this is
+    /// optional; it simply guarantees the on-disk vector index is current.
+    /// Safe to call more than once, and also used by the module doc example.
+    fn close(&self, py: Python<'_>) -> PyResult<()> {
+        let storage = Arc::clone(&self.storage);
+        let model = self.embedder.model_name().to_string();
+        py.detach(move || storage.persist_vector_index(&model))
+            .map_err(to_py_error)?;
+        Ok(())
     }
 
     /// Context-manager support: ``with Kivara(path) as db: ...``.
